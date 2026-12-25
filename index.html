@@ -125,8 +125,13 @@
         height: 12.5%; background: #29a8e0;
         display: flex; align-items: center; justify-content: center; gap: 3cqw;
         font-weight: 300; font-size: 4.4cqw; letter-spacing: .14em; color: #fff;
+        line-height: 1;
       }
       .next-head .sep { opacity: .75; font-weight: 300; }
+      /* ribbon text centred as a whole: letter-spacing leaves .14em
+         after the last glyph too, so pad the left by the same amount
+         and the glyphs themselves sit at the band's centre */
+      .next-head > span, .map-head > span { padding-left: .14em; }
       .scr-next .v-b { display: none; }
       .scr-next.alt .v-a { display: none; }
       .scr-next.alt .v-b { display: block; }
@@ -147,13 +152,18 @@
       .scr-next.alt .next-band { border-bottom: .35cqw solid #777777; }
       /* ---- route map screen ---- */
       .scr-map { background: #04060a; }
+      /* same ribbon as the next-stop screen: same band height, font
+         size, letter-spacing and line-height (line-height 1 keeps the
+         glyphs and the | separator inside the band), text centred.
+         It always reads 経由地 | VIA, even when the next stop is the
+         terminus — the 終点 ribbon is next-stop screen only. */
       .map-head {
-        height: 10.5%; background: #29a8e0;
+        height: 12.5%; background: #29a8e0;
         display: flex; align-items: center; justify-content: center;
-        font-size: 4.2cqw; letter-spacing: .1em; color: #fff; white-space: nowrap;
-        padding: 0 3cqw;
+        font-size: 4.4cqw; letter-spacing: .14em; color: #fff; white-space: nowrap;
+        line-height: 1; padding: 0;
       }
-      .map-body { position: absolute; left: 0; right: 0; top: 10.5%; bottom: 0; display: flex; flex-direction: column; }
+      .map-body { position: absolute; left: 0; right: 0; top: 12.5%; bottom: 0; display: flex; flex-direction: column; }
       .map-arc { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; }
       .map-row { position: relative; flex: 1 1 0; min-height: 0; display: flex; align-items: center; z-index: 2; }
       .map-texts { margin-left: 22%; margin-right: 2.2%; flex: 1; min-width: 0; }
@@ -173,18 +183,40 @@
       /* LCD text: M PLUS 1, weight 300 throughout the LCD */
       .screen, .screen * { font-weight: 300 !important; }
 
-      /* ---- caution screen ---- */
-      .scr-caution { background: #ffec4f; color: #26240a; }
-      .caution-in { display: flex; align-items: center; height: 100%; padding: 3% 5%; gap: 4%; }
-      .caution-pic { flex: 0 0 31%; max-width: 31%; }
+      /* ---- caution screen ----
+         Measured pixel-by-pixel from the reference photo (2160px wide,
+         yellow field y 202–1247 = 86.1% of the LCD height): the yellow
+         is #ffc000 (same as the departure screen), the pictogram's red
+         ring spans x 2.5–31.2% / y 20.5–79.7% of the yellow field, the
+         text rules start at x 35.1% and run to the right edge with the
+         glyphs starting at ~36.7%. JA is 5.0cqw (12 glyphs filling
+         36.8–96.6%), EN ~4.05 / ZH ~3.8 / KO ~3.7cqw. */
+      .scr-caution { background: #ffc000; color: #000000; }
+      /* height: the measured yellow field (86.1% of the screen =
+         48.43cqw); the screen area above the common 13% bottom bar
+         is 87% (48.94cqw), so trim the difference to keep the
+         pictogram centred exactly as measured */
+      .caution-in { position: relative; height: calc(100% - .51cqw); }
+      .caution-pic {
+        position: absolute; left: 1.4cqw; top: 50%; transform: translateY(-50%);
+        width: 31cqw;
+      }
       .caution-pic svg { width: 100%; height: auto; display: block; }
-      .caution-texts { flex: 1; min-width: 0; }
-      .caution-texts p { margin: 0; padding: 1.3cqw 0; border-bottom: .35cqw solid #000000; line-height: 1.35; }
+      /* block/rule positions measured from the photo as % of the yellow
+         field's height (48.43cqw): JA ink 15.7–25.9%, rule 32.7%;
+         EN ink 36.0–42.2% / 45.2–51.4%, rule 54.2%; ZH ink
+         57.7–64.8%, rule 68.2%; KO ink 72.9–79.9%. The
+         paddings/line-heights below place each language's first line
+         and its rule on those marks. */
+      .caution-texts {
+        position: absolute; left: 35.05cqw; right: 0; top: 0;
+      }
+      .caution-texts p { margin: 0; padding-left: 1.65cqw; border-bottom: .32cqw solid #000000; }
       .caution-texts p:last-child { border-bottom: none; }
-      .ct-ja { font-weight: 300; font-size: 4.6cqw; letter-spacing: .02em; }
-      .ct-en { font-weight: 300; font-size: 3.2cqw; }
-      .ct-zh { font-weight: 300; font-size: 3.2cqw; }
-      .ct-ko { font-weight: 300; font-size: 3.2cqw; }
+      .ct-ja { font-weight: 300; font-size: 5.0cqw; line-height: 1.15; padding-top: 7.15cqw; padding-bottom: 2.94cqw; white-space: nowrap; }
+      .ct-en { font-weight: 300; font-size: 4.05cqw; line-height: 1.11; padding-top: .85cqw; padding-bottom: .25cqw; white-space: nowrap; }
+      .ct-zh { font-weight: 300; font-size: 3.8cqw; line-height: 1.15; padding-top: 1.35cqw; padding-bottom: 1.0cqw; white-space: nowrap; letter-spacing: -.02em; }
+      .ct-ko { font-weight: 300; font-size: 3.7cqw; line-height: 1.15; padding-top: 1.75cqw; padding-bottom: .5cqw; white-space: nowrap; }
 
       /* ---- stop requested screen ---- */
       .scr-stopreq { background: #ffffff; color: #333; }
@@ -203,52 +235,103 @@
       .stopreq-band .sr-sep { font-size: 3.2cqw; color: #111111; }
 
       /* ---- info screen ----
-         Copied from the reference video frame, scaled up to fill the whole
-         screen (height = 100): route row occupies 0–21%, rule at 21%, via
-         row 21–44%, rule at 44%, destination row 44–69%, rule at 69%,
-         thanks line 69–88%, sky-blue band 88–100%. Labels sit ~3% from the
-         left edge and every value starts at ~20% of the width. Route and
-         via values are label-sized (~6.0cqw); the destination is ~1.4x the
-         label (~8.4cqw). Rules are steel blue (#5a96af) and stop ~3% short
-         of each edge, as on the real display. */
+         Measured pixel-by-pixel from the reference photo (LCD area
+         1430x804, black bars excluded): rules at 19.7% / 41.0% / 68.6%
+         of the height, sky-blue band from 86.6% (13.4% high). Rules are
+         light cyan, ~.35cqw thick, running 2.0%–97.9% of the width.
+         Labels are cyan, glyphs ~5.0cqw starting at 3.1% with the second
+         character at 13.3% (wide tracking); values start one half-width
+         space (~2.75cqw) after the label's second character.
+         Route/via values are label-sized, the destination ~1.4x. Only
+         Only 2-character values spread out, by one half-width space
+         (.5em tracking, 梶 山); values of
+         3 or more characters keep the normal tight tracking with no
+         extra space between characters. On the destination row only
+         the 2-character name itself spreads: the 行き suffix stays
+         tight, half a character (one half-width space) after the name
+         (梶 山 行き) — see renderInfo. Band text is
+         centred with wide tracking
+         (glyphs 32.9%–67.0% of the width). */
       .scr-info { background: #000; }
       .info-in {
-        position: absolute; left: 0; right: 0; top: 0; bottom: 12%;
+        position: absolute; left: 0; right: 0; top: 0; bottom: 13.4%;
         display: flex; flex-direction: column;
       }
       .info-row {
-        display: flex; align-items: center; gap: .8cqw; min-height: 0;
-        border-bottom: .32cqw solid #5a96af; margin: 0 3%; padding: 0; line-height: 1.15;
+        /* gap = one half-width space between label and value, same on
+           all three rows (the label box ends at its second glyph —
+           see min-width below) */
+        display: flex; align-items: center; gap: 2.7cqw; min-height: 0;
+        border-bottom: .35cqw solid #6fd3e4; margin: 0 2%; padding: 0; line-height: 1.15;
       }
-      .info-row.r-route { flex: 21 1 0; }
-      .info-row.r-via { flex: 23 1 0; }
-      .info-row.dest { flex: 25 1 0; }
-      .info-label { flex: 0 0 16.5cqw; color: #57c8ef; font-size: 6.0cqw; letter-spacing: .42em; white-space: nowrap; }
-      .info-val { font-size: 6.0cqw; white-space: nowrap; }
-      .info-row.dest .info-val { font-size: 8.4cqw; }
+      .info-row.r-route { flex: 19.7 1 0; }
+      .info-row.r-via { flex: 21.3 1 0; }
+      .info-row.dest { flex: 27.6 1 0; }
+      .info-label {
+        /* min-width: 0 lets the box end at the second glyph's right
+           edge (1 + 5.55 + .82em tracking + 5.55 = 16.65cqw); without
+           it the trailing letter-spacing after the second character
+           inflates the box and pushes the value a full character
+           further right */
+        flex: 0 0 16.7cqw; min-width: 0; padding-left: 1cqw; color: #63d6e8;
+        font-size: 5.55cqw; letter-spacing: .82em; white-space: nowrap;
+      }
+      .info-val { font-size: 5.5cqw; letter-spacing: -.07em; white-space: nowrap; }
+      .info-row.dest .info-val { font-size: 7.65cqw; letter-spacing: -.05em; }
       .info-thanks {
-        flex: 19 1 0; display: flex; align-items: center;
-        padding: 0 3%; font-size: 5.4cqw; letter-spacing: .04em;
+        flex: 18 1 0; display: flex; align-items: center;
+        padding: 0 2% 0 3.2%; font-size: 4.8cqw; letter-spacing: .01em;
       }
       .info-band {
-        position: absolute; left: 0; right: 0; bottom: 0; height: 12%;
-        background: #29a8e0;
+        position: absolute; left: 0; right: 0; bottom: 0; height: 13.4%;
+        background: #01a5fc;
         display: flex; align-items: center; justify-content: center;
-        font-size: 4.5cqw; letter-spacing: .3em; color: #fff;
+        font-size: 5.05cqw; letter-spacing: .2em; text-indent: .2em; color: #fff;
       }
 
-      /* ---- departure caution screen (shown the moment the last open door's close switch is pressed) ---- */
-      .scr-depart { background: #ffc800; color: #141414; }
-      .depart-in { display: flex; align-items: center; height: 100%; padding: 2.5% 4.5%; gap: 3.5%; }
-      .depart-pic { flex: 0 0 30%; max-width: 30%; }
+      /* ---- departure caution screen (shown the moment the last open door's close switch is pressed) ----
+         Measured from the 104系統 reference photo (LCD area 1430x804,
+         black bars excluded): the yellow field runs 0–86.1% of the
+         height. The pictogram's ink spans x 3.8–41.0% /
+         y 12.9–72.5%, centred in the yellow; the text block starts at
+         x 43.5% and its rules run from there to the right edge at
+         y 30.6% / 48.3% / 60.1%. JA is ~3.3cqw, the other languages
+         smaller (EN ~2.78 / ZH ~2.7 / KO ~2.9cqw), so the text ends
+         short of the right edge with margin to spare. Below it sits
+         the common bottom bar, same size as on the next-stop screen
+         (see the note after .dp-ko). */
+      .scr-depart { background: #ffc000; color: #141414; }
+      /* same measured-field height as .caution-in (see there) */
+      .depart-in { position: relative; height: calc(100% - .51cqw); }
+      .depart-pic {
+        position: absolute; left: 3.5cqw; top: 50%; transform: translateY(-50%);
+        width: 38cqw;
+      }
       .depart-pic svg { width: 100%; height: auto; display: block; }
-      .depart-texts { flex: 1; min-width: 0; }
-      .depart-texts p { margin: 0; padding: 1cqw 0; border-bottom: .32cqw solid #000000; line-height: 1.35; font-weight: 300; }
+      /* block/rule positions measured from the 104系統 photo as % of
+         the yellow field's height (48.43cqw): JA ink 14.5% / 23.5%,
+         rule 35.4%; EN ink 40.2% / 47.5%, rule 56.0%; ZH ink 60.7%,
+         rule 70.0%; KO ink 75.0% / 81.9%, ending 87.0%. The
+         paddings/line-heights below place each language's first line
+         and its rule on those marks, spreading the four blocks over
+         the whole yellow field instead of packing them at the top. */
+      .depart-texts {
+        position: absolute; left: 43.5cqw; right: 0; top: 0;
+      }
+      .depart-texts p { margin: 0; border-bottom: .28cqw solid #000000; font-weight: 300; }
       .depart-texts p:last-child { border-bottom: none; }
-      .dp-ja { font-size: 3.4cqw; font-weight: 300; letter-spacing: .01em; }
-      .dp-en { font-size: 2.6cqw; font-weight: 300; }
-      .dp-zh { font-size: 2.8cqw; font-weight: 300; }
-      .dp-ko { font-size: 2.8cqw; font-weight: 300; }
+      .dp-ja { font-size: 3.3cqw; font-weight: 300; line-height: 1.32; padding-top: 6.56cqw; padding-bottom: 1.78cqw; }
+      .dp-en { font-size: 2.78cqw; font-weight: 300; line-height: 1.27; padding-top: 1.34cqw; padding-bottom: 1.48cqw; }
+      .dp-zh { font-size: 2.7cqw; font-weight: 300; line-height: 1.2; padding-top: 1.53cqw; padding-bottom: 1.83cqw; white-space: nowrap; }
+      .dp-ko { font-size: 2.9cqw; font-weight: 300; line-height: 1.15; padding-top: 1.53cqw; padding-bottom: .5cqw; }
+      /* The bottom bar is the one common bar on every screen (next /
+         map / this / caution / departure alike): 13% high with the
+         route number and destination at 5.8cqw, exactly as on the
+         next-stop screen — no taller variant for the yellow screens.
+         The yellow field therefore runs to 87% of the height; the
+         inner blocks keep the measured 86.1% field height (see
+         .caution-in / .depart-in) so the pictogram and text stay
+         exactly where they were measured. */
 
       /* ============ old-type LCD (旧型) overlay ============
          Mirrors the same screens/state as the new LCD; only the look
@@ -527,6 +610,20 @@
         padding: 12px 2px 2px;
       }
       .official-filter-label { font-size: 13px; color: var(--ink-sub); }
+      /* ---- stop-name search + major-station filter ---- */
+      .official-stop-search {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+        padding: 10px 2px 2px;
+      }
+      .official-stop-search input {
+        flex: 1 1 220px; min-height: 44px; padding: 8px 12px; font-size: 15px; font-weight: 300;
+        border-radius: 10px; border: 1px solid var(--btn-line);
+        background: var(--field-bg); color: var(--ink);
+      }
+      /* ---- major-station filter picker (inside its modal) ---- */
+      .official-major-options { padding-top: 8px; }
+      .official-major-options .btn { min-height: 40px; padding: 6px 12px; font-size: 14px; border-radius: 999px; }
+      .official-filter-status { padding: 8px 2px 0; font-size: 13px; color: var(--ink-sub); }
       /* ---- depot filter picker (inside its modal) ---- */
       .depot-options { padding-top: 8px; }
       .depot-info {
@@ -674,7 +771,14 @@
           </div>
           <div class="official-filter">
             <button class="btn" id="btn-official-depot" type="button" aria-haspopup="dialog">営業所で絞り込み：すべて</button>
+            <button class="btn" id="btn-official-major" type="button" aria-haspopup="dialog">主要な駅で絞り込み：すべて</button>
           </div>
+          <div class="official-stop-search">
+            <label class="official-filter-label" for="official-stop-query">停留所名で絞り込み</label>
+            <input id="official-stop-query" type="search" autocomplete="off" placeholder="停留所名・ふりがな（例：横浜駅前／よこはま）" aria-label="停留所名で系統を絞り込む" />
+            <button class="btn" id="btn-official-stop-clear" type="button">クリア</button>
+          </div>
+          <div class="official-filter-status" id="official-filter-status" aria-live="polite"></div>
           <div id="official-list"></div>
         </div>
       </section>
@@ -755,6 +859,25 @@
           </div>
         </div>
       </div>
+      <!-- major-station filter picker popup: choose a 主要な駅・
+           ターミナル (or すべて for no filter), then 設定 applies
+           the filter to the 系統一覧; same open/close behaviour as
+           the popups above (×, 閉じる, outside tap, Esc) -->
+      <div class="official-modal-overlay" id="official-major-modal" hidden>
+        <div class="official-modal" role="dialog" aria-modal="true" aria-labelledby="official-major-title">
+          <div class="official-modal-head">
+            <span class="official-subtitle" id="official-major-title">主要な駅で絞り込み</span>
+            <button class="btn official-modal-close" type="button" id="official-major-close" aria-label="閉じる">×</button>
+          </div>
+          <div class="official-modal-body">
+            <div class="btn-row official-major-options" id="official-major-options" role="group" aria-label="主要な駅・ターミナルを選ぶ"></div>
+          </div>
+          <div class="official-modal-foot">
+            <button class="btn" type="button" id="official-major-done">閉じる</button>
+            <button class="btn primary" type="button" id="official-major-apply">設定</button>
+          </div>
+        </div>
+      </div>
       <!-- home settings popup: LCDタイプ (新型 / 旧型), same setting as
            the operation panel toggle; same open/close behaviour as
            the popups above (×, 閉じる, outside tap, Esc) -->
@@ -786,7 +909,7 @@
         <div class="screen" id="screen">
           <!-- next stop -->
           <div class="scr scr-next" id="scr-next">
-            <div class="next-head"><span class="v-a">次は | NEXT stop</span><span class="v-b">次は | 下一站 | 다음은</span></div>
+            <div class="next-head"><span class="v-a" id="next-head-a">次は | NEXT stop</span><span class="v-b" id="next-head-b">次は | 下一站 | 다음은</span></div>
             <div class="next-main">
               <div class="next-kana" id="next-kana"></div>
               <div class="next-name" id="next-name"></div>
@@ -818,7 +941,7 @@
 
           <!-- route map -->
           <div class="scr scr-map" id="scr-map">
-            <div class="map-head" id="map-head"></div>
+            <div class="map-head" id="map-head"><span>経由地 | VIA</span></div>
             <div class="map-body" id="map-body">
               <svg class="map-arc" id="map-svg" viewBox="0 0 100 44.05" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true"></svg>
             </div>
@@ -836,8 +959,8 @@
               </div>
               <div class="caution-texts">
                 <p class="ct-ja">走行中の移動は危険です！</p>
-                <p class="ct-en">Please do not move around the bus while it is in motion.</p>
-                <p class="ct-zh">为防止事故 行駛中请不要走动。</p>
+                <p class="ct-en">Please do not move around<br>the bus while the is in motion.</p>
+                <p class="ct-zh">为防止事故　走行中请不要走动。</p>
                 <p class="ct-ko">주행중의 이동은 위험합니다！</p>
               </div>
             </div>
@@ -895,10 +1018,10 @@
 </svg>
               </div>
               <div class="depart-texts">
-                <p class="dp-ja">事故防止のため、お立ちの方は手すり、つり革にお掴まりください。</p>
-                <p class="dp-en">For your safety, please hold the hand rails and straps while standing.</p>
-                <p class="dp-zh">为防止事故 站立时 请抓好扶手或吊环。</p>
-                <p class="dp-ko">사고 방지를 위해 서있는 사람은 난간 가족에 붙잡아주십시오。</p>
+                <p class="dp-ja">事故防止のため、お立ちの方は、<br />手すり、吊革におつかまりください。</p>
+                <p class="dp-en">For your safety, please hold the hand rails<br />and straps while standing.</p>
+                <p class="dp-zh">为防止事故，站立时乘客 请抓好扶手或吊环。</p>
+                <p class="dp-ko">사고방지를 위해 서있는 분은 손잡이를<br />잡아 주십시오.</p>
               </div>
             </div>
           </div>
@@ -985,6 +1108,12 @@
             <span class="ctl-label">復路モード（停留所の順番を逆にする）</span>
             <div class="btn-row">
               <button class="btn seg" id="btn-return" type="button" aria-pressed="false">復路モード OFF</button>
+            </div>
+          </div>
+          <div class="ctl-group">
+            <span class="ctl-label">回送モード（案内画面固定／発車の注意は流れる）</span>
+            <div class="btn-row">
+              <button class="btn seg" id="btn-deadhead" type="button" aria-pressed="false">回送モード OFF</button>
             </div>
           </div>
           <div class="ctl-group">
@@ -8459,6 +8588,43 @@
       // the choice currently picked inside the depot filter popup,
       // not yet applied; 設定 copies it into officialDepotFilter
       var officialDepotChoice = "";
+      // stop-name filter for the 系統一覧, combined (AND) with the
+      // depot filter: officialStopQuery is the free-text search
+      // (partial match on stop name or its ふりがな) and
+      // officialStopPick is a major station/terminal chosen in
+      // the filter popup (exact stop name, "" = すべて / none);
+      // officialStopChoice is the choice currently picked inside
+      // that popup, not yet applied; 設定 copies it into
+      // officialStopPick. UI state only
+      var officialStopQuery = "";
+      var officialStopPick = "";
+      var officialStopChoice = "";
+      /* major stations/terminals offered in the filter popup, by
+         their exact stop name in the official data; a name that
+         no route actually serves is dropped when the options are
+         built, so a choice can never lead to an empty list on
+         its own */
+      var OFFICIAL_MAJOR_STOPS = [
+        "横浜駅前", "横浜駅西口", "桜木町駅前", "地下鉄関内駅", "関内駅北口",
+        "鶴見駅前", "鶴見駅西口", "川崎駅西口", "新横浜駅前", "東神奈川駅前",
+        "菊名駅前", "大倉山駅前", "綱島駅入口", "新綱島駅", "上大岡駅前",
+        "港南台駅前", "洋光台駅前", "磯子駅前", "新杉田駅前", "根岸駅前",
+        "山手駅前", "保土ケ谷駅東口", "保土ケ谷駅西口", "東戸塚駅前",
+        "上永谷駅前", "中山駅前", "鴨居駅前", "十日市場駅前", "長津田駅前",
+        "青葉台駅", "センター南駅", "仲町台駅", "江田駅", "市が尾駅",
+        "鶴ケ峰駅"
+      ];
+      /* comparison key for stop-name search: katakana folds to
+         hiragana (so よこはま and ヨコハマ both hit the ふりがな,
+         and ハイテク hits はいてく), ヶ folds to ケ, spaces drop */
+      function officialStopKey(s) {
+        return String(s == null ? "" : s)
+          .replace(/[ァ-ヶ]/g, function (c) {
+            return c === "ヶ" ? "け" : String.fromCharCode(c.charCodeAt(0) - 0x60);
+          })
+          .replace(/[\s　]+/g, "")
+          .toLowerCase();
+      }
       /* what the depot filter popup shows for each choice, above
          the 設定 button: the depot's エリア and 主な通る場所 */
       var OFFICIAL_DEPOT_INFO = {
@@ -8662,6 +8828,7 @@
       var stopReqUntil = 0;
       var autoDrive = false;
       var returnMode = false;       // 復路モード: while on, the stops run in reverse order (the stored route data itself is never rewritten)
+      var deadheadMode = false;     // 回送モード: while on, the LCD is pinned to the info screen (系統・経由 blank, 行先 回送) except the departure caution screen, which still shows with its announcement and the door buzzer when the last door closes (bottom bar: 系統 blank, 行先 回送 only); every other announcement/sound is suppressed; session-only, never saved, and the stored route data is never rewritten
       var lastDriveAt = Date.now();
       var infoHoldUntil = 0;        // at the origin stop only, hold the info screen briefly
       var departHoldUntil = 0;      // hold the departure caution screen after it fires
@@ -8705,6 +8872,12 @@
       }
       function nextStop() { return effStops()[nextStopIdx()] || null; }
       function isTerminus() { return atStop >= effStops().length - 1; }
+      /* the stop the 次は screen points at is the terminus (or the bus
+         is already standing at it): its top ribbon then reads
+         終点 | LAST stop, alternating with 終点 | 终点站 | 종점 on the
+         same 3-second language switch. The 経由地 screen's ribbon
+         stays 経由地 | VIA regardless. */
+      function nextIsTerminus() { return nextStopIdx() >= effStops().length - 1; }
       function destText() {
         // in 復路モード the destination is the original origin stop:
         // its name + 行き (route number and via stay as they are)
@@ -8758,10 +8931,14 @@
       var screens = { next: $("scr-next"), this: $("scr-this"), map: $("scr-map"), caution: $("scr-caution"), stopreq: $("scr-stopreq"), info: $("scr-info"), depart: $("scr-depart") };
 
       function renderBottomBar() {
-        $("bb-route").textContent = fmtRoute(data.route);
+        // 回送モード: the bottom bar (shown under the departure caution
+        // screen) keeps its 系統/行先 labels, but the route number is
+        // blank and the destination reads 回送 only — never 回送行き
+        $("bb-route").textContent = deadheadMode ? "" : fmtRoute(data.route);
         var dest = $("bb-dest");
-        dest.textContent = destText();
-        dest.style.fontSize = fitSize(destText(), 5.8, 63, 0.03) + "cqw";
+        var dt = deadheadMode ? "回送" : destText();
+        dest.textContent = dt;
+        dest.style.fontSize = fitSize(dt, 5.8, 63, 0.03) + "cqw";
       }
 
       function renderNext() {
@@ -8771,6 +8948,9 @@
           ns = effStops()[atStop];
         }
         if (!ns) return;
+        var termNext = nextIsTerminus();
+        $("next-head-a").textContent = termNext ? "終点 | LAST stop" : "次は | NEXT stop";
+        $("next-head-b").textContent = termNext ? "終点 | 终点站 | 종점" : "次は | 下一站 | 다음은";
         var kana = $("next-kana");
         kana.textContent = ns.kana || "";
         kana.style.display = ns.kana ? "" : "none";
@@ -8820,8 +9000,8 @@
       }
 
       /* ---- route arc geometry ----
-         The map body is 100 x 44.05 cqw (16:9 screen, head band 10.5% of the
-         87.5%-high screen area). The arc is a tapered band: ~9 cqw wide at
+         The map body is drawn in a 100 x 44.05 coordinate space (the SVG
+         stretches to the body under the 12.5% head band). The arc is a tapered band: ~9 cqw wide at
          the bottom, ~3.4 cqw at the rounded tip, leaning right as it rises.
          t = 0 at the bottom, 1 at the tip. */
       var MAP_BODY_H = 44.05;
@@ -8948,7 +9128,6 @@
       }
 
       function renderMap() {
-        $("map-head").textContent = "経由地 | VIA";
         var body = $("map-body");
         var svg = $("map-svg");
         var old = body.querySelectorAll(".map-row, .map-dot");
@@ -9012,7 +9191,7 @@
             nm.style.fontSize = fsName + "cqw";
             var en = document.createElement("div");
             en.className = "map-en";
-            var enText = isNext ? ("NEXT: " + (s.en || s.name).toUpperCase()) : (s.en || "");
+            var enText = isNext ? ("NEXT: " + (s.en || s.name)) : (s.en || "");
             en.textContent = enText;
             fsEn = fitSize(enText, isNext ? 3.4 : 3.1, 74, 0);
             en.style.fontSize = fsEn + "cqw";
@@ -9165,17 +9344,71 @@
       }
 
       function renderInfo() {
+        // 回送モード: 系統 and 経由 values are blank (the 経由 row itself
+        // stays, label and rule included) and 行先 reads 回送 — display
+        // only; data.route / data.via / data.dest are never touched
+        /* No extra space between a value's characters normally; only
+           a short 2-character value spreads out by one half-width
+           space (.5em letter-spacing, 梶 山). Values of 3 or more
+           characters (3-digit route numbers included) keep the normal
+           tight tracking (-.05em), and
+           fitSize still keeps them on one line. The label-to-value
+           gap itself is the half-width space in the .info-row CSS,
+           unchanged. */
+        var spread = function (text, table) {
+          var n = Array.from(text || "").length;
+          for (var i = 0; i < table.length; i++) if (n <= table[i][0]) return table[i][1];
+          return table[table.length - 1][1];
+        };
         var route = $("info-route");
-        route.textContent = fmtRoute(data.route);
-        route.style.fontSize = fitSize(fmtRoute(data.route), 6.0, 74) + "cqw";
-        $("info-via-row").style.display = data.via ? "" : "none";
+        route.textContent = deadheadMode ? "" : fmtRoute(data.route);
+        var routeLs = spread(route.textContent, [[2, 0.5], [1e9, -0.05]]);
+        route.style.letterSpacing = routeLs + "em";
+        route.style.fontSize = fitSize(route.textContent, 5.5, 74, routeLs) + "cqw";
+        $("info-via-row").style.display = (deadheadMode || data.via) ? "" : "none";
         var via = $("info-via");
-        via.textContent = data.via;
-        via.style.fontSize = fitSize(data.via || "", 6.0, 77) + "cqw";
+        via.textContent = deadheadMode ? "" : data.via;
+        var viaLs = spread(via.textContent, [[2, 0.5], [1e9, -0.05]]);
+        via.style.letterSpacing = viaLs + "em";
+        via.style.fontSize = fitSize(via.textContent || "", 5.15, 77, viaLs) + "cqw";
         var dest = $("info-dest");
-        var dt = destText();
-        dest.textContent = dt;
-        dest.style.fontSize = fitSize(dt, 8.4, 77) + "cqw";
+        var dt = deadheadMode ? "回送" : destText();
+        /* judged by the destination name itself, without the 行き
+           suffix. A 2-character destination spreads only between the
+           name's two characters, by one half-width space (.5em
+           tracking, 梶 山); the 行き suffix itself stays at the normal
+           tight tracking, set one half-width space (.5em) after the
+           name — 梶 山 行き.
+           Destinations of 3 or more characters (and 回送, which has no
+           行き) keep the single tight/spread tracking over the whole
+           string, as before */
+        var destBase = dt.replace(/行き$/, "");
+        var destChars = Array.from(destBase);
+        if (!deadheadMode && /行き$/.test(dt) && destChars.length === 2) {
+          dest.textContent = "";
+          var nameFirst = document.createElement("span");
+          nameFirst.textContent = destChars[0];
+          nameFirst.style.letterSpacing = ".5em";
+          var nameSecond = document.createElement("span");
+          nameSecond.textContent = destChars[1];
+          nameSecond.style.letterSpacing = "0em";
+          var yuki = document.createElement("span");
+          yuki.textContent = "行き";
+          yuki.style.letterSpacing = "-.05em";
+          yuki.style.marginLeft = ".5em";
+          dest.appendChild(nameFirst);
+          dest.appendChild(nameSecond);
+          dest.appendChild(yuki);
+          dest.style.letterSpacing = "0em";
+          /* effective extra width: .5em inside the name + .5em before
+             行き − .05em inside 行き, spread over the whole string */
+          dest.style.fontSize = fitSize(dt, 7.65, 77, 0.95 / Array.from(dt).length) + "cqw";
+        } else {
+          dest.textContent = dt;
+          var destLs = spread(destBase, [[2, 0.5], [1e9, -0.05]]);
+          dest.style.letterSpacing = destLs + "em";
+          dest.style.fontSize = fitSize(dt, 7.65, 77, destLs) + "cqw";
+        }
       }
 
       /* ---------- old-type LCD (旧型) rendering ----------
@@ -9237,7 +9470,7 @@
          1 digit large with no spacing, 2 digits spread moderately,
          3 digits wide-spaced as on the real 103系統 unit */
       function oldRouteHtml(kind) {
-        var text = oldRouteText(data.route);
+        var text = deadheadMode ? "" : oldRouteText(data.route);
         var n = Array.from(text).length;
         var p = kind === "info"
           ? (n <= 1 ? { size: 11.9, ls: 0, avail: 35 }
@@ -9250,9 +9483,12 @@
           oldFit(text, p.size, p.avail, kind === "info" ? "old-info-num" : "old-bb-num", p.ls) + "</span>";
       }
       function oldBottomBarHtml() {
+        // 回送モード: route number blank (oldRouteHtml), 系統 label kept,
+        // destination 回送 only with no 行 suffix
+        var destBase = deadheadMode ? "回送" : oldDestBase();
         return '<div class="old-bottom">' +
           '<div class="old-box old-bb-route">' + oldRouteHtml("bb") + '<span class="old-accent old-bb-keito">系統</span></div>' +
-          '<div class="old-box old-bb-dest">' + oldFit(oldDestBase(), 6.9, 50, "old-bb-destname", oldDestSpacing(oldDestBase())) + '<span class="old-accent old-bb-yuki">行</span></div>' +
+          '<div class="old-box old-bb-dest">' + oldFit(destBase, 6.9, 50, "old-bb-destname", oldDestSpacing(destBase)) + (deadheadMode ? "" : '<span class="old-accent old-bb-yuki">行</span>') + '</div>' +
           '<div class="old-clock-box"><span class="old-clock old-clock-num">' + oldClockText() + "</span></div></div>";
       }
       /* 次は layout, phase 0=A ふりがな / 1=B 2nd・3rd / 2=C 英語・中国語・韓国語.
@@ -9305,7 +9541,7 @@
           return '<div class="old-info-wrap"><div class="old-yellow old-info-banner">ご乗車ありがとうございます</div>' +
             '<div class="old-info-row old-info-row-route"><span class="old-info-lead">このバスは</span>' +
               '<div class="old-box old-info-routebox">' + oldRouteHtml("info") + '<span class="old-accent old-info-keito">系統</span></div></div>' +
-            '<div class="old-info-row old-info-row-dest"><div class="old-box old-info-destbox">' + oldFit(oldDestBase(), 9.6, 70, "old-info-destname", oldInfoDestSpacing(oldDestBase())) + '<span class="old-accent old-info-yuki">行</span></div>' +
+            '<div class="old-info-row old-info-row-dest"><div class="old-box old-info-destbox">' + oldFit(deadheadMode ? "回送" : oldDestBase(), 9.6, 70, "old-info-destname", oldInfoDestSpacing(deadheadMode ? "回送" : oldDestBase())) + (deadheadMode ? "" : '<span class="old-accent old-info-yuki">行</span>') + '</div>' +
               '<span class="old-info-desu">です</span></div>' +
             '<div class="old-info-bottom"><div class="old-info-band">横浜市交通局</div>' +
               '<div class="old-clock-box"><span class="old-clock old-clock-num">' + oldClockText() + "</span></div></div></div>";
@@ -9374,7 +9610,7 @@
           : Math.floor(Date.now() / 3000) % 3;
         var sigStops = [stops[atStop], stops[nextStopIdx()], stops[nextStopIdx() + 1], stops[nextStopIdx() + 2]]
           .map(function (s) { return s ? [s.name, s.kana, s.en, s.zh, s.ko].join("/") : ""; }).join("|");
-        var sig = [currentScreen, phase, oldTickerPhase, atStop, nextStopIdx(), returnMode, data.route, oldDestBase(), sigStops].join("~");
+        var sig = [currentScreen, phase, oldTickerPhase, atStop, nextStopIdx(), returnMode, deadheadMode, data.route, oldDestBase(), sigStops].join("~");
         if (sig !== oldSig) {
           oldSig = sig;
           el.innerHTML = oldScreenHtml(phase);
@@ -9447,6 +9683,9 @@
            (no door left open anywhere) may a departure begin. */
         if (doors.front === "open" || doors.front === "opening" ||
             doors.rear === "open" || doors.rear === "opening") return;
+        // 回送モードでも発車の注意は通常通り流す: the caution screen and
+        // the departure announcement fire exactly as in normal service;
+        // only the bottom bar differs (系統 blank, 行先 回送 only)
         departHoldUntil = now + 9000;
         lastDriveAt = now;
         /* ORDER IS ABSOLUTE: the caution screen goes up FIRST, and the
@@ -9469,15 +9708,16 @@
          automatically — anywhere else */
       function syncInfoAvailability() {
         var btn = document.querySelector('#seg-screens button[data-screen="info"]');
-        if (btn) btn.style.display = atOrigin() ? "" : "none";
+        if (btn) btn.style.display = (atOrigin() || deadheadMode) ? "" : "none";
         // at the origin the info screen is the only screen there is, so the
         // other screen-switch buttons (自動 / 次停 / 一覧 / 注意) are disabled
         // outright — only 情報 stays usable while the bus is at the origin
         var segBtns = $("seg-screens").querySelectorAll("button");
         for (var j = 0; j < segBtns.length; j++) {
-          if (segBtns[j].getAttribute("data-screen") !== "info") segBtns[j].disabled = atOrigin();
+          // 回送モード pins the info screen: screen switching is inert
+          segBtns[j].disabled = deadheadMode || (segBtns[j].getAttribute("data-screen") !== "info" && atOrigin());
         }
-        if (screenMode === "info" && !atOrigin()) {
+        if (screenMode === "info" && !atOrigin() && !deadheadMode) {
           screenMode = "auto";
           var btns = $("seg-screens").querySelectorAll("button");
           for (var i = 0; i < btns.length; i++) {
@@ -9513,7 +9753,7 @@
         var html = "現在地：<b>" + (cur ? escHtml(cur.name) : "―") + "</b>";
         if (ns) html += "　→　次は <b>" + escHtml(ns.name) + "</b>";
         else html += "　（終点に到着しています）";
-        html += "<br />表示中の画面：" + scrNames[currentScreen] + (screenMode === "auto" ? "（自動切替）" : (currentScreen === screenMode ? "（固定）" : ""));
+        html += "<br />表示中の画面：" + scrNames[currentScreen] + (deadheadMode ? (currentScreen === "depart" ? "（回送モード）" : "（回送モード固定）") : screenMode === "auto" ? "（自動切替）" : (currentScreen === screenMode ? "（固定）" : ""));
         if (stopRequested) html += "　／　降車ボタン：点灯中（次に止まります）";
         html += "<br />ドア：前ドア " + DOOR_LABEL[doors.front] + "／後ドア " + DOOR_LABEL[doors.rear];
         $("status-line").innerHTML = html;
@@ -9537,6 +9777,7 @@
       }
 
       function showScreen(name) {
+        if (deadheadMode && name !== "depart") name = "info"; // 回送モード: pinned to the info screen — the departure caution screen is the one exception
         var changed = currentScreen !== name;
         if (changed) {
           currentScreen = name;
@@ -9593,6 +9834,20 @@
         screens.next.classList.toggle("alt", altNow);
         screens.this.classList.toggle("alt", altNow);
         renderOld(); // old LCD: A/B/C phase + clock (no-op in new mode)
+        // 回送モード: the info screen stays up through door operations,
+        // すすむ and everything else (showScreen enforces it too) — except
+        // the departure caution screen, which shows for its usual hold
+        // after the last door closes and then falls back to info. The bus
+        // itself still runs — auto-drive keeps advancing silently, but
+        // never cuts the departure hold short.
+        if (deadheadMode) {
+          showScreen(now < departHoldUntil ? "depart" : "info");
+          if (autoDrive && now >= departHoldUntil && doorsAllClosed() && !isTerminus() && now - lastDriveAt >= 15000) {
+            lastDriveAt = now;
+            advance();
+          }
+          return;
+        }
         // ORIGIN STOP (standing at atStop === 0): the info screen is the
         // ONLY screen, absolutely. Doors open or closed, auto or pinned
         // mode, stop button pressed — nothing replaces it. The single
@@ -9762,6 +10017,7 @@
         } catch (e) { /* audio unavailable */ }
       }
       function chime() {
+        if (deadheadMode) return; // 回送モード: no chime, no announcement
         // a fresh press restarts the whole flow from the chime, and the
         // departure announcement never overlaps it. The sound logo is
         // deliberately NOT stopped here: the logo and this chime mix —
@@ -9822,6 +10078,7 @@
         } catch (e) { buzzerLoading = false; }
       }
       function startBuzzer() {
+        // 回送モードでもドアブザーは通常通り鳴らす
         buzzerWanted = true;
         if (buzzerSrc) return; // already sounding — never start a second copy
         try {
@@ -9904,6 +10161,7 @@
         } catch (e) { /* audio unavailable */ }
       }
       function playDepartSound() {
+        // 回送モードでも発車放送は通常通り鳴らす
         /* HARD RULE: the departure announcement may only ever start while
            the hand-rail pictogram caution screen is actually on display.
            If that screen is not the visible one, do not play — no sound
@@ -9995,6 +10253,7 @@
         }
       }
       function playNextChime() {
+        if (deadheadMode) return; // 回送モード: no sound logo
         stopStopChain();
         stopDepartSound();
         try {
@@ -10150,6 +10409,7 @@
         } catch (e) { fin(); }
       }
       function playAdvanceChain(target) {
+        if (deadheadMode) return; // 回送モード: no logo, no registered clips
         // the sound logo in this chain MIXES with the stop-button
         // chime: if the chime itself is still ringing, it is left to
         // ring out over the logo — only the follow-up announcement
@@ -10406,6 +10666,7 @@
         sel.value = "";
       }
       function pressStop() {
+        if (deadheadMode) return; // 回送モード: no passengers, the button registers nothing and stays silent
         if (isTerminus()) return;
         stopRequested = true;
         stopReqUntil = Date.now() + 6000;
@@ -10461,7 +10722,7 @@
       $("btn-door-rear").addEventListener("click", function () { pressDoor("rear"); });
       $("seg-screens").addEventListener("click", function (e) {
         var b = e.target.closest("button[data-screen]");
-        if (!b) return;
+        if (!b || deadheadMode) return; // 回送モード: screen switching is inert
         if (b.getAttribute("data-screen") === "info" && !atOrigin()) return; // info is origin-only
         if (atOrigin() && b.getAttribute("data-screen") !== "info") return; // at the origin only 情報 works
         screenMode = b.getAttribute("data-screen");
@@ -10500,6 +10761,55 @@
         commSendState(true);
       }
       $("btn-return").addEventListener("click", toggleReturnMode);
+      /* ---------- 回送モード ----------
+         While on, the LCD is pinned to the info screen with 系統・経由
+         blank and 行先 回送 (renderInfo / oldScreenHtml) — with one
+         exception: closing the last door still shows the departure
+         caution screen and plays the departure announcement and the
+         door buzzer as usual, with the bottom bar's 系統 blank and
+         行先 回送 only (renderBottomBar / oldBottomBarHtml), and the
+         display returns to info when the hold ends. Every other
+         announcement and sound is suppressed at its entry point
+         (chime, playAdvanceChain, playNextChime, pressStop). Door operations,
+         すすむ/もどる/ジャンプ and auto-drive still move the bus
+         underneath; switching off resumes the normal display for
+         wherever the bus then is. The route data is never rewritten
+         and the mode itself is never saved — a reload starts OFF. */
+      function syncDeadheadBtn() {
+        var b = $("btn-deadhead");
+        if (!b) return;
+        b.setAttribute("aria-pressed", deadheadMode ? "true" : "false");
+        b.textContent = deadheadMode ? "回送モード ON" : "回送モード OFF";
+      }
+      function stopAllSounds() {
+        stopStopChain(); stopDepartSound(); stopAdvanceChain(); stopNextChime(); stopBuzzer();
+        buzzerArmed = false; buzzerUntil = 0;
+      }
+      function toggleDeadheadMode() {
+        if (viewerLock) return;
+        deadheadMode = !deadheadMode;
+        if (deadheadMode) {
+          // silence anything already sounding and drop any pending
+          // departure hold / stop request, so nothing surfaces later
+          stopAllSounds();
+          departHoldUntil = 0;
+          stopRequested = false; stopReqUntil = 0; oldTickerUntil = 0;
+          syncDeadheadBtn();
+          renderAll();
+          showScreen("info");
+        } else {
+          syncDeadheadBtn();
+          renderAll(); // restores the real 系統・経由・行先 and button states
+          screenShownAt = Date.now();
+          if (Date.now() < departHoldUntil) showScreen("depart"); // a departure hold in progress runs to its end
+          else if (atOrigin()) showScreen("info");
+          else if (!doorsAllClosed()) showScreen("this");
+          else if (screenMode !== "auto" && screenMode !== "info") showScreen(screenMode);
+          else showScreen("next");
+        }
+        commSendState(true);
+      }
+      $("btn-deadhead").addEventListener("click", toggleDeadheadMode);
       /* LCDタイプ切替: display skin only, session-only (not saved);
          usable on the viewer side too (each terminal's own setting) */
       $("seg-lcdtype").addEventListener("click", function (e) {
@@ -11259,7 +11569,8 @@
           infoRemain: rem(infoHoldUntil),
           screenMode: screenMode, currentScreen: currentScreen,
           autoDrive: autoDrive,
-          returnMode: returnMode
+          returnMode: returnMode,
+          deadheadMode: deadheadMode
         };
       }
       function commSendState(force) {
@@ -11282,16 +11593,16 @@
 
       /* ---- sound hooks: the built-in sounds also fire on viewers ---- */
       var _chimeFn = chime;
-      chime = function () { _chimeFn(); netEv("chime"); };
+      chime = function () { _chimeFn(); if (!deadheadMode) netEv("chime"); };
       var _fireDepartureFn = fireDeparture;
       fireDeparture = function (now) {
         _fireDepartureFn(now);
         if (currentScreen === "depart") netEv("depart");
       };
       var _playAdvanceChainFn = playAdvanceChain;
-      playAdvanceChain = function (target) { _playAdvanceChainFn(target); netEv("adv"); };
+      playAdvanceChain = function (target) { _playAdvanceChainFn(target); if (!deadheadMode) netEv("adv"); };
       var _startBuzzerFn = startBuzzer;
-      startBuzzer = function () { _startBuzzerFn(); netEv("buzzer"); };
+      startBuzzer = function () { _startBuzzerFn(); netEv("buzzer"); }; // the door buzzer sounds in 回送モード too, so viewers get it as well
 
       /* ---- viewer lock: driving operations become no-ops, and the
          buttons are disabled (renderStatus keeps re-deciding the
@@ -11313,7 +11624,7 @@
       renderStatus = function () { _renderStatusFn(); if (viewerLock) lockControlButtons(); };
 
       function lockControlButtons() {
-        ["btn-advance", "btn-back", "btn-origin", "jump-select", "btn-stop", "btn-door-front", "btn-door-rear", "btn-autodrive", "btn-return", "btn-edit", "btn-save-now", "btn-save-home"].forEach(function (id) {
+        ["btn-advance", "btn-back", "btn-origin", "jump-select", "btn-stop", "btn-door-front", "btn-door-rear", "btn-autodrive", "btn-return", "btn-deadhead", "btn-edit", "btn-save-now", "btn-save-home"].forEach(function (id) {
           var el = $(id); if (el) el.disabled = true;
         });
         var segBtns = $("seg-screens").querySelectorAll("button");
@@ -11329,7 +11640,7 @@
           lockControlButtons();
         } else {
           if (viewerBackup !== null) { data = viewerBackup; viewerBackup = null; }
-          ["btn-stop", "btn-door-front", "btn-door-rear", "btn-autodrive", "btn-return", "btn-edit", "btn-save-now", "btn-save-home", "jump-select"].forEach(function (id) {
+          ["btn-stop", "btn-door-front", "btn-door-rear", "btn-autodrive", "btn-return", "btn-deadhead", "btn-edit", "btn-save-now", "btn-save-home", "jump-select"].forEach(function (id) {
             var el = $(id); if (el) el.disabled = false;
           });
           var segBtns = $("seg-screens").querySelectorAll("button");
@@ -11361,6 +11672,13 @@
         autoDrive = !!s.autoDrive;
         returnMode = !!s.returnMode;
         syncReturnBtn();
+        var wasDeadhead = deadheadMode;
+        deadheadMode = !!s.deadheadMode;
+        syncDeadheadBtn();
+        // entering 回送モード silences whatever was sounding; while it
+        // stays on, the repeated state snapshots must NOT stop the
+        // departure announcement / door buzzer, which play as usual
+        if (deadheadMode && !wasDeadhead) stopAllSounds();
         var segBtns = $("seg-screens").querySelectorAll("button");
         for (var i = 0; i < segBtns.length; i++) {
           segBtns[i].setAttribute("aria-pressed", segBtns[i].getAttribute("data-screen") === screenMode ? "true" : "false");
@@ -11372,6 +11690,7 @@
         if (s.currentScreen && screens[s.currentScreen]) showScreen(s.currentScreen);
       }
       function commApplyEvent(ev) {
+        if (deadheadMode && ev !== "depart" && ev !== "buzzer") return; // 回送モード: on viewers too, only the departure announcement and the door buzzer sound
         // an event sound must never be the first thing to touch a still
         // suspended context: resume first, and if the context refuses to
         // run without a fresh tap, offer the tap-to-play button
@@ -11730,6 +12049,13 @@
           depotBtn.textContent = "営業所で絞り込み：" +
             (officialDepotFilter ? officialDepotFilter + "営業所" : "すべて");
         }
+        // same for the major-station filter button
+        // (主要な駅で絞り込み：すべて / ：横浜駅前)
+        var majorBtn = $("btn-official-major");
+        if (majorBtn) {
+          majorBtn.textContent = "主要な駅で絞り込み：" +
+            (officialStopPick || "すべて");
+        }
         // level 1: one row per 系統 (number + 管轄営業所), in
         // ascending route-number order (001・002・006・007・008・009・010・012・013・014・015・048・068・102・105・106・341).
         // The list always shows this level; a chosen 系統's route
@@ -11740,34 +12066,104 @@
             var num = officialRouteNumOf(entry);
             var g = null;
             groups.forEach(function (x) { if (x.num === num) g = x; });
-            if (!g) { g = { num: num, depots: [], count: 0 }; groups.push(g); }
+            if (!g) { g = { num: num, depots: [], count: 0, stops: [], stopSeen: {} }; groups.push(g); }
             // collect the 管轄 of every card in the 系統 (not just
             // the first), part by part for 共管 entries, so the
             // filter below can match any of them
             officialDepotParts(entry.depot).forEach(function (d) {
               if (g.depots.indexOf(d) === -1) g.depots.push(d);
             });
+            // collect every stop the 系統 serves (both directions,
+            // every pattern), once per name, for the stop-name
+            // search and the major-station filter
+            var routesOfEntry = entry.directions
+              ? entry.directions.map(function (dir) { return dir.route; })
+              : [entry.route];
+            routesOfEntry.forEach(function (r) {
+              if (!r || !r.data || !r.data.stops) return;
+              r.data.stops.forEach(function (s) {
+                if (!s || !s.name || g.stopSeen[s.name]) return;
+                g.stopSeen[s.name] = true;
+                g.stops.push({ name: s.name, kana: s.kana || "" });
+              });
+            });
             g.count++;
           });
           groups.sort(function (a, b) {
             return (parseInt(a.num, 10) || 0) - (parseInt(b.num, 10) || 0);
           });
-          var shown = groups.filter(function (g) {
-            if (!officialDepotFilter) return true;
-            // a jointly-operated 系統 must match the filter for
-            // either depot; names compare by officialDepotKey so
-            // ヶ/ケ and 営業所-suffix variants still match
-            var want = officialDepotKey(officialDepotFilter);
-            return g.depots.some(function (d) {
-              return officialDepotKey(d) === want;
+          // major-station popup options: built once, keeping only
+          // names some 系統 actually serves, with すべて (no
+          // filter) first; pressed state follows the popup's
+          // current choice on every render
+          var majorBox = $("official-major-options");
+          if (majorBox && majorBox.childElementCount === 0) {
+            [""].concat(OFFICIAL_MAJOR_STOPS).forEach(function (name) {
+              if (name && !groups.some(function (g) { return !!g.stopSeen[name]; })) return;
+              var opt = document.createElement("button");
+              opt.type = "button"; opt.className = "btn seg";
+              opt.textContent = name || "すべて";
+              opt.setAttribute("data-official-stop-choice", name);
+              opt.setAttribute("aria-pressed", "false");
+              majorBox.appendChild(opt);
             });
+          }
+          if (majorBox) syncMajorModal();
+          var stopQueryKey = officialStopKey(officialStopQuery);
+          var shown = groups.filter(function (g) {
+            if (officialDepotFilter) {
+              // a jointly-operated 系統 must match the filter for
+              // either depot; names compare by officialDepotKey so
+              // ヶ/ケ and 営業所-suffix variants still match
+              var want = officialDepotKey(officialDepotFilter);
+              if (!g.depots.some(function (d) {
+                return officialDepotKey(d) === want;
+              })) return false;
+            }
+            // chosen major station: the 系統 must serve that stop
+            if (officialStopPick && !g.stopSeen[officialStopPick]) return false;
+            // free-text search: some stop's name or ふりがな must
+            // contain the query; the hits are kept for the row meta
+            g.matchedStops = [];
+            if (stopQueryKey) {
+              g.matchedStops = g.stops.filter(function (s) {
+                return officialStopKey(s.name).indexOf(stopQueryKey) !== -1 ||
+                  officialStopKey(s.kana).indexOf(stopQueryKey) !== -1;
+              }).map(function (s) { return s.name; });
+              if (g.matchedStops.length === 0) return false;
+            } else if (officialStopPick) {
+              g.matchedStops = [officialStopPick];
+            }
+            return true;
           });
+          var statusEl = $("official-filter-status");
+          if (statusEl) {
+            var filterDesc = [];
+            if (officialDepotFilter) filterDesc.push(officialDepotFilter + "営業所");
+            if (officialStopPick) filterDesc.push("停留所「" + officialStopPick + "」");
+            if (officialStopQuery) filterDesc.push("検索「" + officialStopQuery + "」");
+            statusEl.textContent = filterDesc.length
+              ? filterDesc.join("・") + " で絞り込み中：" + shown.length + "系統"
+              : "全" + groups.length + "系統";
+          }
           if (shown.length === 0) {
             var empty = document.createElement("div");
             empty.className = "official-empty";
-            empty.textContent = officialDepotFilter
-              ? officialDepotFilter + "営業所の路線データはまだありません。"
-              : "路線データはまだありません。";
+            if (officialStopQuery || officialStopPick) {
+              var what = officialStopPick && officialStopQuery
+                ? "「" + officialStopPick + "」を通り、「" + officialStopQuery + "」に当たる停留所のある系統"
+                : "「" + (officialStopPick || officialStopQuery) + "」" +
+                  (officialStopPick ? "を通る系統" : "に当たる停留所を通る系統");
+              empty.textContent = what + "はありません。" +
+                (officialDepotFilter
+                  ? "（" + officialDepotFilter + "営業所で絞り込み中です）"
+                  : "") +
+                "検索の文字を変えるか、クリアしてください。";
+            } else {
+              empty.textContent = officialDepotFilter
+                ? officialDepotFilter + "営業所の路線データはまだありません。"
+                : "路線データはまだありません。";
+            }
             list.appendChild(empty);
           }
           if (shown.length > 0) shown.forEach(function (g) {
@@ -11780,7 +12176,11 @@
             nm.textContent = g.num + "系統";
             var meta = document.createElement("div");
             meta.className = "save-meta";
-            meta.textContent = (g.depots.length ? "管轄：" + g.depots.join("・") : "") + " ・ 路線" + g.count + "件";
+            meta.textContent = (g.depots.length ? "管轄：" + g.depots.join("・") : "") + " ・ 路線" + g.count + "件" +
+              (g.matchedStops && g.matchedStops.length
+                ? " ・ 該当停留所：" + g.matchedStops.slice(0, 4).join("・") +
+                  (g.matchedStops.length > 4 ? " ほか" + (g.matchedStops.length - 4) + "件" : "")
+                : "");
             main.appendChild(nm); main.appendChild(meta);
             var actions = document.createElement("div");
             actions.className = "save-actions";
@@ -11894,6 +12294,65 @@
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && !$("official-depot-modal").hidden) closeDepotModal();
       });
+      /* ---- major-station filter popup: pick a 主要な駅・
+         ターミナル (or すべて), and 設定 applies the filter;
+         closing without 設定 keeps the old filter. Same
+         open/close behaviour as the other popups (×, 閉じる,
+         a tap on the dimmed area, and Esc) ---- */
+      function syncMajorModal() {
+        var opts = $("official-major-options")
+          .querySelectorAll("button[data-official-stop-choice]");
+        for (var oi = 0; oi < opts.length; oi++) {
+          opts[oi].setAttribute("aria-pressed",
+            opts[oi].getAttribute("data-official-stop-choice") === officialStopChoice
+              ? "true" : "false");
+        }
+      }
+      function closeMajorModal() { $("official-major-modal").hidden = true; }
+      $("btn-official-major").addEventListener("click", function () {
+        // start from the filter currently applied to the list
+        officialStopChoice = officialStopPick;
+        syncMajorModal();
+        $("official-major-modal").hidden = false;
+      });
+      $("official-major-options").addEventListener("click", function (e) {
+        var ob = e.target.closest("button[data-official-stop-choice]");
+        if (!ob) return;
+        officialStopChoice = ob.getAttribute("data-official-stop-choice") || "";
+        syncMajorModal();
+      });
+      $("official-major-apply").addEventListener("click", function () {
+        officialStopPick = officialStopChoice;
+        // changing the filter always returns to the 系統一覧
+        officialViewRoute = null;
+        closeMajorModal();
+        renderOfficialList();
+      });
+      $("official-major-close").addEventListener("click", closeMajorModal);
+      $("official-major-done").addEventListener("click", closeMajorModal);
+      $("official-major-modal").addEventListener("click", function (e) {
+        if (e.target === this) closeMajorModal();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !$("official-major-modal").hidden) closeMajorModal();
+      });
+      /* ---- stop-name search: narrows the 系統一覧 together
+         with the depot and major-station filters; changing it
+         returns to the 系統一覧 (popup closed). クリア clears
+         the search and the major-station pick together ---- */
+      $("official-stop-query").addEventListener("input", function () {
+        officialStopQuery = this.value.trim();
+        officialViewRoute = null;
+        renderOfficialList();
+      });
+      $("btn-official-stop-clear").addEventListener("click", function () {
+        officialStopQuery = "";
+        officialStopPick = "";
+        officialStopChoice = "";
+        $("official-stop-query").value = "";
+        officialViewRoute = null;
+        renderOfficialList();
+      });
       function onOfficialClick(e) {
         var viewBtn = e.target.closest("button[data-official-view]");
         if (viewBtn) {
@@ -11990,7 +12449,7 @@
       function beginApp() {
         ensureStopIds();
         // a fresh start, exactly like launching the app: origin stop,
-        // doors open, auto screen mode, auto-drive and 復路モード off,
+        // doors open, auto screen mode, auto-drive, 復路モード and 回送モード off,
         // info screen up
         atStop = 0; enRoute = false; headingIdx = 1; stopRequested = false;
         departHoldUntil = 0; infoHoldUntil = Date.now() + 5000;
@@ -12006,6 +12465,8 @@
         }
         returnMode = false;
         syncReturnBtn();
+        deadheadMode = false;
+        syncDeadheadBtn();
         screenMode = "auto";
         var segBtns = $("seg-screens").querySelectorAll("button");
         for (var i = 0; i < segBtns.length; i++) {
