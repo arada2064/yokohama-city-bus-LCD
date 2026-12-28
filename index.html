@@ -9,7 +9,7 @@
     <title>横浜市営バスLCD</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@300&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic&family=M+PLUS+1:wght@300;400&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet" />
     <style>
       :root {
         --page-bg: #d8dde3;
@@ -71,6 +71,12 @@
         color: #fff;
         user-select: none;
       }
+      /* フォント切替（ホームの設定）: BIZ UDPゴシック選択時だけ新型LCD
+         全体の書体を差し替える。旧型 (.oldlcd) は自前の Noto Sans JP
+         指定を持つので影響を受けない。M PLUS 1 は weight 400、
+         BIZ UDPゴシックは weight 300 指定のまま（300 がないため
+         400 の字形で表示される） */
+      .screen.font-biz { font-family: "BIZ UDPGothic", "Noto Sans JP", sans-serif; }
       .scr { position: absolute; left: 0; right: 0; top: 0; bottom: 13%; display: none; overflow: hidden; }
       .scr.on { display: block; }
       .screen.info-on .scr { bottom: 0; }
@@ -106,17 +112,17 @@
       }
       .bb-route {
         flex: 0 0 22%; display: flex; align-items: center; justify-content: center;
-        font-weight: 300; font-size: 5.8cqw; line-height: 1; letter-spacing: .02em; white-space: nowrap;
+        font-weight: 400; font-size: 5.8cqw; line-height: 1; letter-spacing: .02em; white-space: nowrap;
       }
       .bb-labels { flex: 0 0 9.6%; display: flex; align-items: center; justify-content: center; gap: 1.05cqw; }
       .bb-label {
-        writing-mode: vertical-rl; font-size: 2.45cqw; font-weight: 300; color: #29a8e0;
+        writing-mode: vertical-rl; font-size: 2.45cqw; font-weight: 400; color: #29a8e0;
         letter-spacing: .02em; line-height: 1.08; white-space: nowrap;
       }
       .bb-vline { flex: 0 0 .3cqw; align-self: stretch; background: #ffffff; }
       .bb-dest {
         display: flex; align-items: center; padding-left: 1.4cqw;
-        font-weight: 300; font-size: 5.8cqw; line-height: 1.05; white-space: nowrap; letter-spacing: .03em;
+        font-weight: 400; font-size: 5.8cqw; line-height: 1.05; white-space: nowrap; letter-spacing: .03em;
       }
 
       /* ---- next stop screen ---- */
@@ -124,10 +130,10 @@
       .next-head {
         height: 12.5%; background: #29a8e0;
         display: flex; align-items: center; justify-content: center; gap: 3cqw;
-        font-weight: 300; font-size: 4.4cqw; letter-spacing: .14em; color: #fff;
+        font-weight: 400; font-size: 3.96cqw; letter-spacing: .14em; color: #fff;
         line-height: 1;
       }
-      .next-head .sep { opacity: .75; font-weight: 300; }
+      .next-head .sep { opacity: .75; font-weight: 400; }
       /* ribbon text centred as a whole: letter-spacing leaves .14em
          after the last glyph too, so pad the left by the same amount
          and the glyphs themselves sit at the band's centre */
@@ -135,16 +141,24 @@
       .scr-next .v-b { display: none; }
       .scr-next.alt .v-a { display: none; }
       .scr-next.alt .v-b { display: block; }
-      .scr-next.alt .next-head { font-size: 3.9cqw; }
+      .scr-next.alt .next-head { font-size: 3.51cqw; }
       .next-main { height: 53.5%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 4cqw; }
-      .next-kana { font-size: 3.9cqw; font-weight: 300; letter-spacing: .3em; margin-bottom: 1.4cqw; white-space: nowrap; color: #fff; }
-      .next-name { font-weight: 300; line-height: 1.12; white-space: nowrap; letter-spacing: .06em; text-align: center; }
+      /* furigana never spreads, whatever its length (2/3/4 chars
+         included): normal tight tracking only. The kanji name
+         below is the only text with the 2・3文字=全角 / 4文字=半角
+         spreading rule (see setNextName). */
+      .next-kana { font-size: 3.51cqw; font-weight: 400; letter-spacing: 0; margin-bottom: 1.4cqw; white-space: nowrap; color: #fff; }
+      .next-name { font-weight: 400; line-height: 1.12; white-space: nowrap; letter-spacing: .06em; text-align: center; }
       .next-band {
         height: 34%; background: #3a3a3a;
         border-top: .55cqw solid #ffffff;
         display: flex; align-items: center; justify-content: center; padding: 0 4cqw; position: relative;
       }
-      .next-en { font-weight: 300; white-space: nowrap; letter-spacing: .02em; text-align: center; }
+      .next-en { font-weight: 400; white-space: nowrap; letter-spacing: .02em; text-align: center; max-width: 100%; }
+      /* two-line English name (bracketed stops, see setBandText):
+         the wrapper keeps both lines centred as one block inside
+         the English band. Chinese/Korean stay on one line. */
+      .band-lines { display: block; text-align: center; line-height: 1.12; white-space: nowrap; }
       .band-zhko { position: absolute; inset: 0; flex-direction: column; }
       .scr-next.alt .band-zhko { display: flex; }
       .band-zhko .bz { flex: 1 1 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
@@ -160,7 +174,7 @@
       .map-head {
         height: 12.5%; background: #29a8e0;
         display: flex; align-items: center; justify-content: center;
-        font-size: 4.4cqw; letter-spacing: .14em; color: #fff; white-space: nowrap;
+        font-size: 3.96cqw; letter-spacing: .14em; color: #fff; white-space: nowrap;
         line-height: 1; padding: 0;
       }
       .map-body { position: absolute; left: 0; right: 0; top: 12.5%; bottom: 0; display: flex; flex-direction: column; }
@@ -175,13 +189,39 @@
       .map-en { font-size: 3.1cqw; color: #e6edf3; white-space: nowrap; line-height: 1.25; margin-top: .5cqw; padding-bottom: .35cqw; border-bottom: .3cqw solid #5c5c5c; }
       .map-row.is-next .map-name { border-bottom: none; }
       .map-row.is-next .map-en { border-bottom: none; color: #fff; }
-      .map-next-tag {
-        display: inline-block; font-size: 3.4cqw; color: #fff;
-        letter-spacing: .18em; margin-right: 1.6cqw; vertical-align: .35em;
+      /* Real-bus layout for the bottom (next-stop) row, measured from
+         the 036 photo: the stop name starts at exactly the same x as
+         the names in the rows above (the .map-texts left edge), and
+         the small 次は: / NEXT: label sits immediately to its left,
+         right-aligned against the name, in the gap between the arc
+         band and the text column. The label box is exactly that gap
+         wide (22% text column minus the band's ~13.4cqw right edge)
+         and pulled left by its own width with a negative margin, so
+         it takes no space in the line: the name that follows starts
+         at the column edge, aligned with the rows above, and the
+         label's baseline stays on the name's baseline. 次は: is a
+         little over half the name's height and slightly condensed,
+         as on the real display; NEXT: is likewise ~0.6x the English
+         name. Colour stays white. */
+      .map-next-tag, .map-next-tag-en {
+        display: inline-block; box-sizing: border-box;
+        width: 8.6cqw; margin-left: -8.6cqw;
+        padding-right: .35cqw; text-align: right;
+        color: #fff; white-space: nowrap;
       }
+      .map-next-tag {
+        font-size: 3.15cqw; letter-spacing: .02em;
+        transform: scaleX(.9); transform-origin: right center;
+      }
+      .map-next-tag-en { font-size: 2.1cqw; letter-spacing: .01em; }
 
-      /* LCD text: M PLUS 1, weight 300 throughout the LCD */
+      /* LCD text: M PLUS 1 (the default) at weight 400 throughout
+         the new LCD. BIZ UDPゴシック (home settings) keeps the
+         weight 300 specification exactly as before (it has no 300,
+         so its own glyphs render at 400 either way), and the old
+         LCD keeps Noto Sans JP 300 (see .oldlcd below) */
       .screen, .screen * { font-weight: 300 !important; }
+      .screen:not(.font-biz):not(.old), .screen:not(.font-biz):not(.old) * { font-weight: 400 !important; }
 
       /* ---- caution screen ----
          Measured pixel-by-pixel from the reference photo (2160px wide,
@@ -213,10 +253,10 @@
       }
       .caution-texts p { margin: 0; padding-left: 1.65cqw; border-bottom: .32cqw solid #000000; }
       .caution-texts p:last-child { border-bottom: none; }
-      .ct-ja { font-weight: 300; font-size: 5.0cqw; line-height: 1.15; padding-top: 7.15cqw; padding-bottom: 2.94cqw; white-space: nowrap; }
-      .ct-en { font-weight: 300; font-size: 4.05cqw; line-height: 1.11; padding-top: .85cqw; padding-bottom: .25cqw; white-space: nowrap; }
-      .ct-zh { font-weight: 300; font-size: 3.8cqw; line-height: 1.15; padding-top: 1.35cqw; padding-bottom: 1.0cqw; white-space: nowrap; letter-spacing: -.02em; }
-      .ct-ko { font-weight: 300; font-size: 3.7cqw; line-height: 1.15; padding-top: 1.75cqw; padding-bottom: .5cqw; white-space: nowrap; }
+      .ct-ja { font-weight: 400; font-size: 5.0cqw; line-height: 1.15; padding-top: 7.15cqw; padding-bottom: 2.94cqw; white-space: nowrap; }
+      .ct-en { font-weight: 400; font-size: 4.05cqw; line-height: 1.11; padding-top: .85cqw; padding-bottom: .25cqw; white-space: nowrap; }
+      .ct-zh { font-weight: 400; font-size: 3.8cqw; line-height: 1.15; padding-top: 1.35cqw; padding-bottom: 1.0cqw; white-space: nowrap; letter-spacing: -.02em; }
+      .ct-ko { font-weight: 400; font-size: 3.7cqw; line-height: 1.15; padding-top: 1.75cqw; padding-bottom: .5cqw; white-space: nowrap; }
 
       /* ---- stop requested screen ---- */
       .scr-stopreq { background: #ffffff; color: #333; }
@@ -227,7 +267,7 @@
            text sits on it (a filled band would seam against it) */
         background: transparent;
         display: flex; align-items: center; justify-content: center; gap: 2.4cqw; padding: 0 3cqw;
-        color: #111111; font-weight: 300;
+        color: #111111; font-weight: 400;
       }
       .stopreq-band .sr-en { font-size: 3.6cqw; letter-spacing: .05em; white-space: nowrap; }
       .stopreq-band .sr-zh { font-size: 3.6cqw; white-space: nowrap; }
@@ -242,14 +282,12 @@
          Labels are cyan, glyphs ~5.0cqw starting at 3.1% with the second
          character at 13.3% (wide tracking); values start one half-width
          space (~2.75cqw) after the label's second character.
-         Route/via values are label-sized, the destination ~1.4x. Only
-         Only 2-character values spread out, by one half-width space
-         (.5em tracking, 梶 山); values of
-         3 or more characters keep the normal tight tracking with no
-         extra space between characters. On the destination row only
-         the 2-character name itself spreads: the 行き suffix stays
-         tight, half a character (one half-width space) after the name
-         (梶 山 行き) — see renderInfo. Band text is
+         Route/via values are label-sized, the destination ~1.4x.
+         Values never spread out, however short: 系統 / 経由 / 行先
+         all keep the normal tight tracking with no extra space
+         between characters (梶山行き included) — see renderInfo.
+         Only the kanji stop name on the 次は / ここは screen opens
+         up. Band text is
          centred with wide tracking
          (glyphs 32.9%–67.0% of the width). */
       .scr-info { background: #000; }
@@ -318,12 +356,12 @@
       .depart-texts {
         position: absolute; left: 43.5cqw; right: 0; top: 0;
       }
-      .depart-texts p { margin: 0; border-bottom: .28cqw solid #000000; font-weight: 300; }
+      .depart-texts p { margin: 0; border-bottom: .28cqw solid #000000; font-weight: 400; }
       .depart-texts p:last-child { border-bottom: none; }
-      .dp-ja { font-size: 3.3cqw; font-weight: 300; line-height: 1.32; padding-top: 6.56cqw; padding-bottom: 1.78cqw; }
-      .dp-en { font-size: 2.78cqw; font-weight: 300; line-height: 1.27; padding-top: 1.34cqw; padding-bottom: 1.48cqw; }
-      .dp-zh { font-size: 2.7cqw; font-weight: 300; line-height: 1.2; padding-top: 1.53cqw; padding-bottom: 1.83cqw; white-space: nowrap; }
-      .dp-ko { font-size: 2.9cqw; font-weight: 300; line-height: 1.15; padding-top: 1.53cqw; padding-bottom: .5cqw; }
+      .dp-ja { font-size: 3.3cqw; font-weight: 400; line-height: 1.32; padding-top: 6.56cqw; padding-bottom: 1.78cqw; }
+      .dp-en { font-size: 2.78cqw; font-weight: 400; line-height: 1.27; padding-top: 1.34cqw; padding-bottom: 1.48cqw; }
+      .dp-zh { font-size: 2.7cqw; font-weight: 400; line-height: 1.2; padding-top: 1.53cqw; padding-bottom: 1.83cqw; white-space: nowrap; }
+      .dp-ko { font-size: 2.9cqw; font-weight: 400; line-height: 1.15; padding-top: 1.53cqw; padding-bottom: .5cqw; }
       /* The bottom bar is the one common bar on every screen (next /
          map / this / caution / departure alike): 13% high with the
          route number and destination at 5.8cqw, exactly as on the
@@ -332,6 +370,60 @@
          inner blocks keep the measured 86.1% field height (see
          .caution-in / .depart-in) so the pictogram and text stay
          exactly where they were measured. */
+
+      /* ---- notice screen (お知らせ: railway delay information) ----
+         Measured from the reference photo (IMG_2075): the same sky-blue
+         ribbon as the other screens with the update time at the right
+         end, a black field holding 発生時刻 / the train pictogram / the
+         line name, then a yellow band (inset a little from both edges)
+         with the warning triangle and the details. The common 13%
+         bottom bar stays underneath, as on every screen. New LCD only:
+         the old unit never shows this screen (see showScreen). */
+      .scr-notice { background: #000; }
+      .notice-head {
+        height: 12.5%; background: #29a8e0; position: relative;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 3.96cqw; letter-spacing: .14em; color: #fff;
+        line-height: 1; white-space: nowrap;
+      }
+      .notice-head > span { padding-left: .14em; }
+      .notice-updated {
+        position: absolute; right: 2.2cqw; top: 50%; transform: translateY(-50%);
+        font-size: 3.2cqw; letter-spacing: .06em; white-space: nowrap;
+      }
+      .notice-main {
+        height: 42%; display: flex; align-items: center;
+        padding: 0 2cqw; gap: 2cqw;
+      }
+      .notice-time { flex: 0 0 17.5cqw; text-align: center; }
+      .nt-label { font-size: 3.1cqw; letter-spacing: .18em; text-indent: .18em; white-space: nowrap; }
+      .nt-label-en { font-size: 1.75cqw; margin-top: .5cqw; white-space: nowrap; }
+      .nt-clock { font-size: 5.6cqw; line-height: 1; margin-top: 1.3cqw; letter-spacing: .02em; white-space: nowrap; }
+      .notice-pic { flex: 0 0 15.5cqw; }
+      .notice-pic svg { width: 100%; height: auto; display: block; }
+      .notice-line { flex: 1 1 0; min-width: 0; }
+      .notice-line-ja { font-size: 6.4cqw; line-height: 1.15; letter-spacing: .02em; white-space: nowrap; }
+      .notice-line-en { font-size: 4.6cqw; line-height: 1.2; letter-spacing: .01em; margin-top: .8cqw; white-space: nowrap; }
+      .notice-band {
+        height: 44%; margin: 0 1.2cqw; background: #ffd900; color: #000;
+        display: flex; align-items: center; gap: 3cqw; padding: 0 3.5cqw;
+      }
+      .notice-warn { flex: 0 0 13cqw; }
+      .notice-warn svg { width: 100%; height: auto; display: block; }
+      .notice-texts { flex: 1 1 0; min-width: 0; }
+      .nb-ja { font-size: 4.2cqw; line-height: 1.2; white-space: nowrap; }
+      .nb-en { font-size: 2.5cqw; line-height: 1.2; margin-top: .35cqw; white-space: nowrap; }
+      .nb-company { font-size: 3.6cqw; line-height: 1.2; margin-top: 1.6cqw; white-space: nowrap; }
+      .nb-note { font-size: 2.6cqw; line-height: 1.25; margin-top: .55cqw; white-space: nowrap; }
+      .nb-note-en { font-size: 2.2cqw; line-height: 1.25; margin-top: .25cqw; white-space: nowrap; }
+      /* no delay information (or it could not be fetched): the black
+         field carries the message on its own */
+      .notice-empty {
+        height: 87.5%; display: none; align-items: center; justify-content: center;
+        text-align: center; font-size: 4.2cqw; line-height: 1.55; padding: 0 6cqw;
+      }
+      .scr-notice.empty .notice-main, .scr-notice.empty .notice-band { display: none; }
+      .scr-notice.empty .notice-empty { display: flex; }
 
       /* ============ old-type LCD (旧型) overlay ============
          Mirrors the same screens/state as the new LCD; only the look
@@ -662,6 +754,7 @@
       }
       .official-modal-close { font-size: 20px; line-height: 1; min-height: 40px; padding: 4px 14px; }
       .official-modal-body { overflow-y: auto; margin-top: 6px; }
+      .home-settings-modal .official-modal-body { display: flex; flex-direction: column; gap: 16px; }
       .official-modal-foot { display: flex; justify-content: flex-end; padding-top: 12px; }
       .notes-list { margin: 6px 0 0; padding-left: 1.4em; font-size: 14px; line-height: 1.8; }
       .notes-list li { margin: 5px 0; }
@@ -878,9 +971,11 @@
           </div>
         </div>
       </div>
-      <!-- home settings popup: LCDタイプ (新型 / 旧型), same setting as
-           the operation panel toggle; same open/close behaviour as
-           the popups above (×, 閉じる, outside tap, Esc) -->
+      <!-- home settings popup: LCDタイプ (新型 / 旧型, same setting as
+           the operation panel toggle) and フォント (M PLUS 1 /
+           BIZ UDPゴシック, here only — not on the operation panel);
+           same open/close behaviour as the popups above
+           (×, 閉じる, outside tap, Esc) -->
       <div class="official-modal-overlay" id="home-settings-modal" hidden>
         <div class="official-modal home-settings-modal" role="dialog" aria-modal="true" aria-labelledby="home-settings-title">
           <div class="official-modal-head">
@@ -893,6 +988,13 @@
               <div class="btn-row" id="seg-lcdtype-home">
                 <button class="btn seg" type="button" data-lcdtype="new" aria-pressed="true">新型</button>
                 <button class="btn seg" type="button" data-lcdtype="old" aria-pressed="false">旧型</button>
+              </div>
+            </div>
+            <div class="ctl-group">
+              <span class="ctl-label">フォント</span>
+              <div class="btn-row" id="seg-lcdfont-home">
+                <button class="btn seg" type="button" data-lcdfont="mplus" aria-pressed="true">M PLUS 1</button>
+                <button class="btn seg" type="button" data-lcdfont="biz" aria-pressed="false">BIZ UDPゴシック</button>
               </div>
             </div>
           </div>
@@ -1026,6 +1128,49 @@
             </div>
           </div>
 
+          <!-- notice (railway delay information, new LCD only) -->
+          <div class="scr scr-notice" id="scr-notice">
+            <div class="notice-head"><span>お知らせ | INFORMATION</span><span class="notice-updated" id="notice-updated"></span></div>
+            <div class="notice-main">
+              <div class="notice-time">
+                <div class="nt-label">発生時刻</div>
+                <div class="nt-label-en">Time of the accident</div>
+                <div class="nt-clock" id="notice-clock"></div>
+              </div>
+              <div class="notice-pic" aria-hidden="true">
+                <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="2" y="2" width="156" height="156" rx="18" fill="#ffffff"/>
+                  <rect x="42" y="20" width="76" height="82" rx="15" fill="#000000"/>
+                  <rect x="52" y="32" width="56" height="34" rx="6" fill="#ffffff"/>
+                  <circle cx="58" cy="86" r="6.5" fill="#ffffff"/>
+                  <circle cx="102" cy="86" r="6.5" fill="#ffffff"/>
+                  <path d="M56 102 L36 136 M104 102 L124 136" stroke="#000000" stroke-width="10" stroke-linecap="round" fill="none"/>
+                </svg>
+              </div>
+              <div class="notice-line">
+                <div class="notice-line-ja" id="notice-line-ja"></div>
+                <div class="notice-line-en" id="notice-line-en"></div>
+              </div>
+            </div>
+            <div class="notice-band">
+              <div class="notice-warn" aria-hidden="true">
+                <svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M60 10 L112 100 L8 100 Z" fill="none" stroke="#000000" stroke-width="9" stroke-linejoin="round"/>
+                  <rect x="54.5" y="42" width="11" height="34" fill="#000000"/>
+                  <circle cx="60" cy="88" r="6.5" fill="#000000"/>
+                </svg>
+              </div>
+              <div class="notice-texts">
+                <div class="nb-ja" id="notice-band-ja">遅延が発生しています</div>
+                <div class="nb-en" id="notice-band-en">Trains are delayed</div>
+                <div class="nb-company" id="notice-company"></div>
+                <div class="nb-note" id="notice-note">詳しくは各鉄道会社のホームページをご確認ください</div>
+                <div class="nb-note-en" id="notice-note-en">Please check the railway company's website for details</div>
+              </div>
+            </div>
+            <div class="notice-empty" id="notice-empty"></div>
+          </div>
+
           <!-- bottom bar -->
           <div class="bottombar">
             <div class="bb-route" id="bb-route">105</div>
@@ -1096,6 +1241,7 @@
               <button class="btn seg" type="button" data-screen="map" aria-pressed="false">一覧</button>
               <button class="btn seg" type="button" data-screen="caution" aria-pressed="false">注意</button>
               <button class="btn seg" type="button" data-screen="info" aria-pressed="false">情報</button>
+              <button class="btn seg" type="button" data-screen="notice" aria-pressed="false">お知らせ</button>
             </div>
           </div>
           <div class="ctl-group">
@@ -1274,11 +1420,11 @@
         "千若町二丁目": { kana: "ちわかちょうにちょうめ", en: "Chiwakachō-2chōme", zh: "千若町二丁目", ko: "치와카초 2초메" },
         "千若町一丁目": { kana: "ちわかちょういっちょうめ", en: "Chiwakachō-1chōme", zh: "千若町一丁目", ko: "치와카초 1초메" },
         "東神奈川駅前": { kana: "ひがしかながわえきまえ", en: "Higashi-Kanagawa Sta.", zh: "东神奈川站前", ko: "히가시카나가와역 앞" },
-        "緑車庫前": { kana: "みどりしゃこまえ", en: "Midori Depot", zh: "绿车库前", ko: "미도리 차고 앞" },
+        "緑車庫前": { kana: "みどりしゃこまえ", en: "Midori-shako-mae (Midori Sales Office)", zh: "绿车库前", ko: "미도리 차고 앞" },
         "白山ハイテクパーク": { kana: "はくさんハイテクパーク", en: "Hakusan Hi-Tech Park", zh: "白山高科技园", ko: "하쿠산 하이테크 파크" },
         "石神": { kana: "いしがみ", en: "Ishigami", zh: "石神", ko: "이시가미" },
         "上山町": { kana: "かみやまちょう", en: "Kamiyamachō", zh: "上山町", ko: "가미야마초" },
-        "中山小学校南": { kana: "なかやましょうがっこうみなみ", en: "Nakayama Elementary School South", zh: "中山小学南", ko: "나카야마 초등학교 남쪽" },
+        "中山小学校南": { kana: "なかやましょうがっこうみなみ", en: "Nakayama-shogakko-minami [Nakayama-Elementary-School]", zh: "中山小学南", ko: "나카야마 쇼갓코 미나미 [나카야마 초등학교]" },
         "中山町": { kana: "なかやまちょう", en: "Nakayamachō", zh: "中山町", ko: "나카야마초" },
         "西村橋": { kana: "にしむらばし", en: "Nishimurabashi", zh: "西村桥", ko: "니시무라바시" },
         "緑消防署前": { kana: "みどりしょうぼうしょまえ", en: "Midori Fire Station", zh: "绿消防署前", ko: "미도리 소방서 앞" },
@@ -1485,9 +1631,9 @@
         "西菅田団地": { kana: "にしすがただんち", en: "Nishi-Sugata Danchi", zh: "西菅田团地", ko: "니시스 가타 단지" },
         "西菅田団地入口": { kana: "にしすがただんちいりぐち", en: "Nishi-Sugata Danchi Entrance", zh: "西菅田团地入口", ko: "니시스 가타 단지 입구" },
         "菅田町": { kana: "すがたちょう", en: "Sugatachō", zh: "菅田町", ko: "스가타초" },
-        "原通": { kana: "はらどおり", en: "Haradōri", zh: "原通", ko: "하라도리" },
-        "南通": { kana: "みなみどおり", en: "Minamidōri", zh: "南通", ko: "미나미도리" },
-        "東通": { kana: "ひがしどおり", en: "Higashidōri", zh: "东通", ko: "히가시도리" },
+        "原通": { kana: "はらどおり", en: "Hara-dori St.", zh: "原通", ko: "하라도리" },
+        "南通": { kana: "みなみどおり", en: "Minami-dori St. (Midori-Ward)", zh: "南通", ko: "미나미도리" },
+        "東通": { kana: "ひがしどおり", en: "Higashi-dori St.", zh: "东通", ko: "히가시도리" },
         "鴨居駅前": { kana: "かもいえきまえ", en: "Kamoi Sta.", zh: "鸭居站前", ko: "가모이역 앞" },
         "鴨居橋": { kana: "かもいばし", en: "Kamoibashi", zh: "鸭居桥", ko: "가모이바시" },
         "白山一丁目": { kana: "はくさんいっちょうめ", en: "Hakusan-1chōme", zh: "白山一丁目", ko: "하쿠산 1초메" },
@@ -1766,12 +1912,12 @@
         "集会所前": { kana: "しゅうかいじょまえ", en: "Shūkaijo-mae", zh: "集会所前", ko: "슈카이조 앞" },
         "ヒルタウン中央": { kana: "ひるたうんちゅうおう", en: "Hill Town Chūō", zh: "Hill Town中央", ko: "힐타운추오" },
         "十日市場南公園": { kana: "とおかいちばみなみこうえん", en: "Tōkaichiba Minami Park", zh: "十日市场南公园", ko: "도카이치바 미나미 공원" },
-        "新治小学校前": { kana: "にいはるしょうがっこうまえ", en: "Niiharu Elementary School", zh: "新治小学前", ko: "니이하루 초등학교 앞" },
-        "新治町": { kana: "にいはるちょう", en: "Niiharuchō", zh: "新治町", ko: "니이하루초" },
-        "榎下城址裏": { kana: "えのきしたじょうしうら", en: "Enokishita Castle Ruins (Rear)", zh: "榎下城址后", ko: "에노키시타 조시 뒤" },
-        "三保交差点": { kana: "みほこうさてん", en: "Miho Crossing", zh: "三保十字路口", ko: "미호 교차점" },
-        "台村町": { kana: "だいむらちょう", en: "Daimurachō", zh: "台村町", ko: "다이무라초" },
-        "緑区役所前": { kana: "みどりくやくしょまえ", en: "Midori Ward Office", zh: "绿区政府前", ko: "미도리구청 앞" },
+        "新治小学校前": { kana: "にいはるしょうがっこうまえ", en: "Niiharu-shogakko-mae [Niiharu Elem. Sch.]", zh: "新治小学前", ko: "니이하루 쇼갓코 앞 [니이하루 초등학교]" },
+        "新治町": { kana: "にいはるちょう", en: "Niiharucho", zh: "新治町", ko: "니이하루초" },
+        "榎下城址裏": { kana: "えのきしたじょうしうら", en: "Enoshita-joshi-ura [Enoshita Castle Ruins]", zh: "榎下城址后", ko: "에노시타 조시 우라 [에노시타 성터]" },
+        "三保交差点": { kana: "みほこうさてん", en: "Miho-kosaten[Miho Intersection]", zh: "三保十字路口", ko: "미호 코사텐[미호 교차점]" },
+        "台村町": { kana: "だいむらちょう", en: "Daimura-cho", zh: "台村町", ko: "다이무라초" },
+        "緑区役所前": { kana: "みどりくやくしょまえ", en: "Midori-kuyakusho-mae [Midori City Office]", zh: "绿区政府前", ko: "미도리쿠야쿠쇼 앞 [미도리구청]" },
         "市民病院": { kana: "しみんびょういん", en: "Citizens' Hospital", zh: "市民医院", ko: "시민병원" },
         "北軽井沢": { kana: "きたかるいざわ", en: "Kita-Karuizawa", zh: "北轻井泽", ko: "기타카루이자와" },
         "三ツ沢公園自由広場": { kana: "みつざわこうえんじゆうひろば", en: "Mitsuzawa Park Jiyū-Hiroba", zh: "三泽公园自由广场", ko: "미쓰자와 공원 자유 광장" },
@@ -1791,7 +1937,7 @@
         "霧が丘センター前": { kana: "きりがおかせんたーまえ", en: "Kirigaoka Center", zh: "雾丘中心前", ko: "기리가오카 센터 앞" },
         "三保中央": { kana: "みほちゅうおう", en: "Miho-Chūō", zh: "三保中央", ko: "미호추오" },
         "十日市場市営住宅入口": { kana: "とおかいちばしえいじゅうたくいりぐち", en: "Tōkaichiba Municipal Housing Entrance", zh: "十日市场市营住宅入口", ko: "도카이치바 시영주택 입구" },
-        "宝袋寺前": { kana: "ほうたいじまえ", en: "Hōtaiji Temple", zh: "宝袋寺前", ko: "호타이지 앞" },
+        "宝袋寺前": { kana: "ほうたいじまえ", en: "Hotaiji-mae [Hotaiji Temple]", zh: "宝袋寺前", ko: "호타이지 앞 [호타이지 절]" },
         "三保小学校入口": { kana: "みほしょうがっこういりぐち", en: "Miho Elementary School Entrance", zh: "三保小学入口", ko: "미호 초등학교 입구" },
         "杉沢団地": { kana: "すぎさわだんち", en: "Sugisawa Danchi", zh: "杉泽团地", ko: "스기사와 단지" },
         "杉沢": { kana: "すぎさわ", en: "Sugisawa", zh: "杉泽", ko: "스기사와" },
@@ -1911,10 +2057,10 @@
         "東白楽": { kana: "ひがしはくらく", en: "Higashi-Hakuraku", zh: "东白乐", ko: "히가시하쿠라쿠" },
         "西神奈川２丁目": { kana: "にしかながわにちょうめ", en: "Nishi-Kanagawa-2chōme", zh: "西神奈川二丁目", ko: "니시카나가와 2초메" },
         "六角橋": { kana: "ろっかくばし", en: "Rokkakubashi", zh: "六角桥", ko: "록카쿠바시" },
-        "神奈川大学入口": { kana: "かながわだいがくいりぐち", en: "Kanagawa University Entrance", zh: "神奈川大学入口", ko: "가나가와 대학 입구" },
+        "神奈川大学入口": { kana: "かながわだいがくいりぐち", en: "Kanagawa-daigaku-iriguchi [Kanagawa-University]", zh: "神奈川大学入口", ko: "가나가와 대학 입구 [가나가와대학교]" },
         "六角橋西町": { kana: "ろっかくばしにしまち", en: "Rokkakubashi-Nishimachi", zh: "六角桥西町", ko: "록카쿠바시 니시마치" },
-        "神大寺": { kana: "かんだいじ", en: "Kandaiji", zh: "神大寺", ko: "간다이지" },
-        "神奈川土木事務所前": { kana: "かながわどぼくじむしょまえ", en: "Kanagawa Civil Engineering Office", zh: "神奈川土木事务所前", ko: "가나가와 토목사무소 앞" },
+        "神大寺": { kana: "かんだいじ", en: "Kandaijii [Kandaijii-Temple]", zh: "神大寺", ko: "간다이지 [간다이지 절]" },
+        "神奈川土木事務所前": { kana: "かながわどぼくじむしょまえ", en: "Kanagawa-dobokuzimisyo-mae [Ward-Public Works Office]", zh: "神奈川土木事务所前", ko: "가나가와 토목사무소 앞 [가나가와구 토목사무소]" },
         "日枝橋": { kana: "ひえばし", en: "Hiebashi", zh: "日枝桥", ko: "히에바시" },
         "片倉町": { kana: "かたくらちょう", en: "Katakura-chō", zh: "片仓町", ko: "가타쿠라초" },
         "片倉町駅前": { kana: "かたくらちょうえきまえ", en: "Katakura-chō Sta.", zh: "片仓町站前", ko: "가타쿠라초역 앞" },
@@ -1923,9 +2069,9 @@
         "ケアプラザ入口": { kana: "けあぷらざいりぐち", en: "Care Plaza Entrance", zh: "护理广场入口", ko: "케어 플라자 입구" },
         "菅田町入口": { kana: "すがたちょういりぐち", en: "Sugatachō Entrance", zh: "菅田町入口", ko: "스가타초 입구" },
         "熊の堂": { kana: "くまのどう", en: "Kumanodō", zh: "熊之堂", ko: "구마노도" },
-        "神明社入口": { kana: "しんめいしゃいりぐち", en: "Shinmeisha Entrance", zh: "神明社入口", ko: "신메이샤 입구" },
+        "神明社入口": { kana: "しんめいしゃいりぐち", en: "Shinmeisha-iriguchi [Shinmeisha Shrine]", zh: "神明社入口", ko: "신메이샤 입구 [신메이샤 신사]" },
         "猿渡": { kana: "さるわたり", en: "Saruwatari", zh: "猿渡", ko: "사루와타리" },
-        "長導寺前": { kana: "ちょうどうじまえ", en: "Chōdōji Temple", zh: "长导寺前", ko: "조도지 앞" },
+        "長導寺前": { kana: "ちょうどうじまえ", en: "Chodoji-mae [Chodoji-Temple]", zh: "长导寺前", ko: "조도지 앞 [조도지 절]" },
         "中村": { kana: "なかむら", en: "Nakamura", zh: "中村", ko: "나카무라" },
         "道路碑前": { kana: "どうろひまえ", en: "Dōrohi-mae", zh: "道路碑前", ko: "도로비 앞" },
         "小川橋": { kana: "おがわばし", en: "Ogawabashi", zh: "小川桥", ko: "오가와바시" },
@@ -8682,15 +8828,28 @@
       function fmtRouteTitle(t) {
         return String(t == null ? "" : t).replace(/^([０-９\d]+)系統/, function (m, n) { return fmtRoute(n) + "系統"; });
       }
+      /* these five stops carry a bracketed gloss in English and
+         Korean only (e.g. "Kandaijii [Kandaijii-Temple]"); the
+         Chinese name is the plain name with no [ ] part. Saves made
+         while the Chinese name still had the bracket are cleaned
+         here on load; English/Korean are left exactly as saved. */
+      var ZH_NO_BRACKET = {
+        "神奈川大学入口": true, "神大寺": true,
+        "神奈川土木事務所前": true, "神明社入口": true,
+        "長導寺前": true
+      };
       function sanitize(d) {
         if (!d || typeof d !== "object" || !Array.isArray(d.stops) || d.stops.length === 0) return null;
         var stops = d.stops.map(function (s) {
           s = s || {};
+          var stopName = String(s.name == null ? "" : s.name);
+          var zh = String(s.zh == null ? "" : s.zh);
+          if (ZH_NO_BRACKET[stopName]) zh = zh.replace(/\s*\[[^\]]*\]\s*$/, "");
           return {
-            name: String(s.name == null ? "" : s.name),
+            name: stopName,
             kana: String(s.kana == null ? "" : s.kana),
             en: String(s.en == null ? "" : s.en),
-            zh: String(s.zh == null ? "" : s.zh),
+            zh: zh,
             ko: String(s.ko == null ? "" : s.ko),
             id: (typeof s.id === "string" && s.id) ? s.id : "",
             audio: !!s.audio,
@@ -8821,7 +8980,7 @@
 
       /* ---------- state ---------- */
       var atStop = 0;               // index of the stop the bus is at now — every launch starts at the origin stop (the first stop); the position is never carried over from a previous session
-      var screenMode = "auto";      // auto | next | map | caution | info
+      var screenMode = "auto";      // auto | next | map | caution | info | notice
       var currentScreen = "next";
       var screenShownAt = Date.now();
       var stopRequested = false;
@@ -8844,6 +9003,23 @@
       var LCDTYPE_KEY = "yokohamaBusLcd.lcdType.v1";
       var lcdType = "new";
       try { localStorage.removeItem(LCDTYPE_KEY); } catch (e) { /* storage unavailable */ }
+      /* フォント: 新型LCDの書体。標準は M PLUS 1 (400)、もう一方は
+         BIZ UDPゴシック。LCDタイプと違い選択を保存して次回起動時も
+         維持する。旧型は常に Noto Sans JP 300 のまま。操作パネルや
+         編集画面のUIフォントには影響しない */
+      var LCDFONT_KEY = "yokohamaBusLcd.lcdFont.v1";
+      var lcdFont = "mplus";
+      try {
+        if (localStorage.getItem(LCDFONT_KEY) === "biz") lcdFont = "biz";
+      } catch (e) { /* storage unavailable */ }
+      function lcdFontFamily() {
+        return lcdFont === "biz" ? '"BIZ UDPGothic"' : '"M PLUS 1"';
+      }
+      /* the weight the new LCD renders at, for measurement/loading:
+         M PLUS 1 is 400; BIZ UDPゴシック keeps its 300 specification */
+      function lcdFontWeight() {
+        return lcdFont === "biz" ? 300 : 400;
+      }
       var oldTickerUntil = 0;       // old LCD only: stop-requested ticker, two ~17 s passes (つぎとまります bar, then kana), then back to 次は
       var oldSig = null;            // signature of what the old overlay currently shows
       var oldPrevScreen = null;     // last screen the old overlay showed (ticker start detection)
@@ -8915,9 +9091,9 @@
           var scr = document.getElementById("screen");
           var cqwPx = scr ? scr.clientWidth / 100 : 0;
           if (measureCtx && cqwPx > 0 && str) {
-            measureCtx.font = fontFamily
-              ? '300 100px ' + fontFamily + ', "Noto Sans JP", sans-serif'
-              : '300 100px "M PLUS 1", "Noto Sans JP", sans-serif';
+            /* default (new LCD) measures in the selected フォント;
+               the old LCD passes "Noto Sans JP" explicitly */
+            measureCtx.font = (fontFamily ? 300 : lcdFontWeight()) + ' 100px ' + (fontFamily || lcdFontFamily()) + ', "Noto Sans JP", sans-serif';
             var per = measureCtx.measureText(str).width / 100 + (lsEm || 0) * str.length;
             if (per > 0) return Math.min(maxCqw, availCqw / per);
           }
@@ -8925,10 +9101,31 @@
         var s = availCqw / textUnits(str);
         return Math.min(maxCqw, s);
       }
+      /* Safety net on top of fitSize's canvas measurement: once the
+         element is in the visible layout, compare its real rendered
+         width with its box and shrink just enough (with a 0.5% margin)
+         if the glyphs still spill — canvas measurement can under-read
+         the DOM width by a few px (e.g. a webfont subset that finished
+         loading after the measurement), which clipped the tail of
+         "Kanagawa-daigaku-iriguchi [Kanagawa-University]" on the
+         route-map screen. Text that already fits keeps its size
+         exactly, so other stops never shrink unnecessarily. A hidden
+         screen reports zero widths and is skipped; the caller re-renders
+         when the screen becomes visible (showScreen), so the check
+         always runs against a real layout before the text is seen. */
+      function shrinkToFit(el, sizeCqw) {
+        for (var i = 0; i < 3; i++) {
+          var cw = el.clientWidth, sw = el.scrollWidth;
+          if (!cw || !sw || sw <= cw) break;
+          sizeCqw *= (cw / sw) * 0.995;
+          el.style.fontSize = sizeCqw + "cqw";
+        }
+        return sizeCqw;
+      }
 
       /* ---------- rendering ---------- */
       var $ = function (id) { return document.getElementById(id); };
-      var screens = { next: $("scr-next"), this: $("scr-this"), map: $("scr-map"), caution: $("scr-caution"), stopreq: $("scr-stopreq"), info: $("scr-info"), depart: $("scr-depart") };
+      var screens = { next: $("scr-next"), this: $("scr-this"), map: $("scr-map"), caution: $("scr-caution"), stopreq: $("scr-stopreq"), info: $("scr-info"), depart: $("scr-depart"), notice: $("scr-notice") };
 
       function renderBottomBar() {
         // 回送モード: the bottom bar (shown under the departure caution
@@ -8939,6 +9136,61 @@
         var dt = deadheadMode ? "回送" : destText();
         dest.textContent = dt;
         dest.style.fontSize = fitSize(dt, 5.8, 63, 0.03) + "cqw";
+      }
+
+      /* The kanji stop name on the 次は / ここは screen is the only
+         text that spreads out: a 2- or 3-character name opens by one
+         full-width space between its characters (1em letter-spacing,
+         梶　山 / 上　山　町), a 4-character name by a half-width
+         space (0.5em, 長 導 寺 前); 5 or more characters keep the
+         normal tight tracking. text-indent matches the
+         letter-spacing so the trailing space after the last
+         character does not pull the glyphs off centre. Kana /
+         English / Chinese / Korean names, the 経由地 list and the
+         案内 values never spread. */
+      function setNextName(el, text) {
+        el.textContent = text;
+        var n = Array.from(text || "").length;
+        var ls = (n === 2 || n === 3) ? 1 : (n === 4 ? 0.5 : 0.06);
+        el.style.letterSpacing = ls + "em";
+        el.style.textIndent = ls >= 0.5 ? ls + "em" : "";
+        /* ~10% smaller than the reference-photo size: both the
+           9.6cqw cap and the 88cqw fit width scale by 0.9, so
+           auto-shrunk long names shrink by the same ratio. */
+        el.style.fontSize = fitSize(text, 9.6 * 0.9, 88 * 0.9, ls) + "cqw";
+      }
+
+      /* Foreign stop name in the lower band of the 次は / ここは
+         screen. Only the English bracketed name (神奈川大学入口・
+         神大寺・神奈川土木事務所前・神明社入口・長導寺前, e.g. "Kanagawa-daigaku-iriguchi
+         [Kanagawa-University]") breaks before the "[" into two
+         centred lines, sized by the longer line and capped
+         (twoLineMaxCqw) so both lines stay inside the band.
+         Chinese/Korean pass no twoLineMaxCqw: they stay on one line
+         (the Korean bracket included; the Chinese name has no
+         bracket), auto-shrunk by fitSize to fit the band.
+         Names without a bracket stay on one line exactly as
+         before. The 経由地 list does not use this: it keeps one
+         line with auto-shrink. */
+      function setBandText(el, text, maxCqw, availCqw, lsEm, twoLineMaxCqw) {
+        var idx = (text || "").indexOf("[");
+        if (idx <= 0 || !twoLineMaxCqw) {
+          el.textContent = text;
+          el.style.fontSize = fitSize(text, maxCqw, availCqw, lsEm) + "cqw";
+          return;
+        }
+        var line1 = text.slice(0, idx).replace(/\s+$/, "");
+        var line2 = text.slice(idx);
+        el.textContent = "";
+        var wrap = document.createElement("span");
+        wrap.className = "band-lines";
+        wrap.appendChild(document.createTextNode(line1));
+        wrap.appendChild(document.createElement("br"));
+        wrap.appendChild(document.createTextNode(line2));
+        el.appendChild(wrap);
+        el.style.fontSize = Math.min(
+          fitSize(line1, twoLineMaxCqw, availCqw, lsEm),
+          fitSize(line2, twoLineMaxCqw, availCqw, lsEm)) + "cqw";
       }
 
       function renderNext() {
@@ -8956,23 +9208,27 @@
         kana.style.display = ns.kana ? "" : "none";
         /* base sizes from the reference photo, as % of screen height
            (16:9, so cqw = %height x 9/16): name ~17% -> 9.6cqw,
-           kana ~7% -> 3.9cqw, English ~11% -> 6.2cqw; zh/ko keep the
-           same ratio to the English band in their two-line layout.
-           fitSize still shrinks long names to one line as before. */
-        kana.style.fontSize = fitSize(ns.kana || "", 3.9, 88, 0.3) + "cqw";
-        var name = $("next-name");
-        name.textContent = ns.name;
-        name.style.fontSize = fitSize(ns.name, 9.6, 88, 0.06) + "cqw";
+           kana ~7% -> 3.9cqw, English ~11% -> 6.2cqw — all three
+           scaled by 0.9 (caps 8.64 / 3.51 / 5.58cqw, fit widths
+           likewise, so auto-shrunk long names shrink by the same
+           ratio). zh/ko are unchanged. fitSize still shrinks long
+           names to one line as before. */
+        kana.style.fontSize = fitSize(ns.kana || "", 3.9 * 0.9, 88 * 0.9, 0) + "cqw";
+        setNextName($("next-name"), ns.name);
         var en = $("next-en");
         var enText = ns.en || ns.name;
-        en.textContent = enText;
-        en.style.fontSize = fitSize(enText, 6.2, 78, 0.02) + "cqw";
-        var zh = $("next-zh"), ko = $("next-ko");
+        /* bracketed English breaks into two lines before "["; the
+           English band is ~19.1cqw tall, so two lines at the
+           4.46cqw cap (5.58 x 0.8, line-height 1.12) stay inside it.
+           English alone is scaled a further 0.8 (cap and fit width),
+           so auto-shrunk long names shrink by the same ratio. zh/ko stay
+           on one line (Korean bracket included, Chinese has none),
+           auto-shrunk to fit. */
+        setBandText(en, enText, 6.2 * 0.9 * 0.8, 78 * 0.9 * 0.8, 0.02, 6.2 * 0.9 * 0.8);
+        shrinkToFit(en, parseFloat(en.style.fontSize));
         var zhText = ns.zh || ns.name, koText = ns.ko || enText;
-        zh.textContent = zhText;
-        zh.style.fontSize = fitSize(zhText, 4.7, 80, 0) + "cqw";
-        ko.textContent = koText;
-        ko.style.fontSize = fitSize(koText, 4.7, 80, 0) + "cqw";
+        setBandText($("next-zh"), zhText, 4.7, 80, 0);
+        setBandText($("next-ko"), koText, 4.7, 80, 0);
       }
 
       /* "ここは" screen: the stop the bus is at NOW (kept separate from the
@@ -8983,20 +9239,15 @@
         var kana = $("this-kana");
         kana.textContent = s.kana || "";
         kana.style.display = s.kana ? "" : "none";
-        kana.style.fontSize = fitSize(s.kana || "", 3.9, 88, 0.3) + "cqw";
-        var name = $("this-name");
-        name.textContent = s.name;
-        name.style.fontSize = fitSize(s.name, 9.6, 88, 0.06) + "cqw";
+        kana.style.fontSize = fitSize(s.kana || "", 3.9 * 0.9, 88 * 0.9, 0) + "cqw";
+        setNextName($("this-name"), s.name);
         var en = $("this-en");
         var enText = s.en || s.name;
-        en.textContent = enText;
-        en.style.fontSize = fitSize(enText, 6.2, 78, 0.02) + "cqw";
-        var zh = $("this-zh"), ko = $("this-ko");
+        setBandText(en, enText, 6.2 * 0.9 * 0.8, 78 * 0.9 * 0.8, 0.02, 6.2 * 0.9 * 0.8);
+        shrinkToFit(en, parseFloat(en.style.fontSize));
         var zhText = s.zh || s.name, koText = s.ko || enText;
-        zh.textContent = zhText;
-        zh.style.fontSize = fitSize(zhText, 4.7, 80, 0) + "cqw";
-        ko.textContent = koText;
-        ko.style.fontSize = fitSize(koText, 4.7, 80, 0) + "cqw";
+        setBandText($("this-zh"), zhText, 4.7, 80, 0);
+        setBandText($("this-ko"), koText, 4.7, 80, 0);
       }
 
       /* ---- route arc geometry ----
@@ -9054,14 +9305,19 @@
           fill: fill, stroke: stroke, "stroke-width": (w * swRatio).toFixed(2)
         });
       }
-      /* the gray of the Kyoto-style graying is a GRADIENT, not a flat
-         fill: it keeps the coloured band's light-to-dark flow, running
-         from light gray #B9BEB9 at the bottom to dark gray #565A56 at
-         the tip, through stops at the same offsets as the blue gradient.
-         grayColorAt samples that gradient at a body height (and scales
-         it) so the hollow outline of an empty slot's ring can take the
-         local gray at its height. */
-      var GRAY_STOPS = [[0, [185, 190, 185]], [0.32, [153, 158, 153]], [0.62, [124, 128, 124]], [1, [86, 90, 86]]];
+      /* Above the terminus ring the band sinks into a dark navy-gray
+         GRADIENT (real-bus photo, terminus three stops ahead: deep
+         violet-navy just above the terminus ring, fading up through
+         dark navy-gray to near-black at the tip, while below the ring
+         the band runs violet-to-blue-to-cyan; same two stops ahead).
+         The stops are RELATIVE to the
+         dark region — offset 0 at the terminus ring, 1 at the tip —
+         so as the terminus approaches and its ring steps down slot by
+         slot, the dark region's boundary steps down with it and the
+         gradient stretches over the growing empty stretch. While more
+         stops continue past the window there is no dark region at all:
+         the whole arc keeps the blue gradient. */
+      var GRAY_STOPS = [[0, [51, 42, 120]], [0.3, [34, 34, 66]], [0.65, [24, 25, 42]], [1, [14, 15, 24]]];
       function grayHex(rgb, scale) {
         var out = "#";
         for (var k = 0; k < 3; k++) {
@@ -9069,16 +9325,6 @@
           out += ("0" + Math.min(255, v).toString(16)).slice(-2);
         }
         return out;
-      }
-      function grayColorAt(y, scale) {
-        var f = Math.min(1, Math.max(0, 1 - y / MAP_BODY_H));
-        var i = 1;
-        while (i < GRAY_STOPS.length - 1 && f > GRAY_STOPS[i][0]) i++;
-        var a = GRAY_STOPS[i - 1], b = GRAY_STOPS[i];
-        var g = (f - a[0]) / Math.max(b[0] - a[0], 0.0001);
-        var rgb = [0, 0, 0];
-        for (var k = 0; k < 3; k++) rgb[k] = a[1][k] + (b[1][k] - a[1][k]) * g;
-        return grayHex(rgb, scale);
       }
       function arcBandPath() {
         var N = 30, left = [], right = [], i, t, p, pa, pb, dx, dy, len, nx, ny, hw;
@@ -9103,7 +9349,7 @@
         return s + " Z";
       }
       /* band from t0 up to the tip, cut straight across at t0 — used for the
-         flat-gray overlay on the upper segments (Kyoto-style graying) */
+         dark navy-gray overlay on the upper segments */
       function arcBandTopPath(t0) {
         var N = 30, left = [], right = [], i, t, p, pa, pb, dx, dy, len, nx, ny, hw;
         for (i = 0; i <= N; i++) {
@@ -9140,21 +9386,21 @@
            each exactly MAP_BODY_H / SLOTS high, however many stops are
            left: rows never stretch, shrink or drift as the bus advances.
            The remaining stops fill the slots from the bottom; the slots
-           above the terminus are EMPTY slots: no stop name — the gray
-           gradient arc, a hollow gray-outlined ring sitting in the slot
+           above the terminus are EMPTY slots: no stop name — the dark
+           navy-gray gradient arc, a hollow gray-outlined ring sitting in the slot
            exactly where a real stop's ring would sit, the two frame
            rules, and
            the same bent leader line a real stop has, drawn from the
            gray ring. A real stop's ring is
            ALWAYS a white hollow ring and the band stays coloured up to
            the terminus ring; only the arc above the terminus ring (the
-           empty slots and the tip) turns to the gray gradient — and while
+           empty slots and the tip) turns to the dark navy-gray gradient — and while
            more stops continue past the window the tip stays coloured too.
            This holds even when the next stop IS the terminus (one stop
            left): that stop still exists, so the band stays coloured up
            to its big ring and the big ring stays a white hollow ring;
-           only the empty slots above it and the tip are gray. Advancing therefore
-           moves the terminus one slot DOWN at a time and grows the gray
+           only the empty slots above it and the tip are dark. Advancing therefore
+           moves the terminus one slot DOWN at a time and grows the dark
            region downward from the top, slot by slot. */
         var SLOTS = 4;
         var rowH = MAP_BODY_H / SLOTS;
@@ -9170,7 +9416,7 @@
           var stopIdx = startIdx + posFromNext;
           var s = stopIdx < stops.length ? stops[stopIdx] : null;
           var isNext = !!s && posFromNext === 0;
-          var fsName = 4.6, fsEn = 3.1;
+          var fsName = 4.6, fsEn = 3.1, enEl = null;
           var row = document.createElement("div");
           row.className = "map-row" + (isNext ? " is-next" : "");
           if (s) {
@@ -9181,20 +9427,35 @@
             if (isNext) {
               var tag = document.createElement("span");
               tag.className = "map-next-tag";
-              tag.textContent = "次は:";
+              /* when the next stop is the terminus the label reads
+                 終点: / LAST: instead of 次は: / NEXT: (real-bus photo) */
+              tag.textContent = remaining === 1 ? "終点:" : "次は:";
               nm.appendChild(tag);
               nm.appendChild(document.createTextNode(s.name));
             } else {
               nm.textContent = s.name;
             }
-            fsName = fitSize(s.name, isNext ? 5.4 : 4.6, isNext ? 58 : 72, 0.04);
+            /* the next row's name starts at the same x as the rows
+               above (the 次は: label hangs in the gap to its left,
+               see .map-next-tag), so it fits against the same 72cqw
+               column width as every other row */
+            fsName = fitSize(s.name, isNext ? 5.4 : 4.6, 72, 0.04);
             nm.style.fontSize = fsName + "cqw";
             var en = document.createElement("div");
             en.className = "map-en";
-            var enText = isNext ? ("NEXT: " + (s.en || s.name)) : (s.en || "");
-            en.textContent = enText;
-            fsEn = fitSize(enText, isNext ? 3.4 : 3.1, 74, 0);
+            var enText = isNext ? (s.en || s.name) : (s.en || "");
+            if (isNext) {
+              var tagEn = document.createElement("span");
+              tagEn.className = "map-next-tag-en";
+              tagEn.textContent = remaining === 1 ? "LAST:" : "NEXT:";
+              en.appendChild(tagEn);
+              en.appendChild(document.createTextNode(enText));
+            } else {
+              en.textContent = enText;
+            }
+            fsEn = fitSize(enText, isNext ? 3.4 : 3.1, 72, 0);
             en.style.fontSize = fsEn + "cqw";
+            enEl = en;
             texts.appendChild(nm); texts.appendChild(en);
             row.appendChild(texts);
           } else {
@@ -9221,6 +9482,11 @@
             row.appendChild(textsE);
           }
           body.appendChild(row);
+          // verify the English line against the real layout (the text
+          // column is 75.8cqw wide; fitSize targets 72) and shrink only
+          // if it still spills, so the tail never clips — fsEn then
+          // feeds the box-height maths below at its true size
+          if (enEl) fsEn = shrinkToFit(enEl, fsEn);
           // the text block is vertically centred in its row (flex align-items:center);
           // box heights mirror the CSS metrics so the dots land on the name line.
           // An empty slot keeps the standard sizes, so its gray ring lands
@@ -9251,7 +9517,7 @@
         });
         // svg overlay, painted back to front like the real display: the
         // next stop's white rule FIRST, then the gradient arc band over it,
-        // then the gray overlay, then the leader lines, and the stop rings
+        // then the dark overlay, then the leader lines, and the stop rings
         // LAST. The rule therefore passes BEHIND the band, and the big
         // ring (hollow, painted on top of everything) shows the band's
         // colour inside — no line ever crosses the ring's interior. The
@@ -9260,12 +9526,49 @@
         // Japanese name (above the NEXT: line) — no upper white rule.
         while (svg.firstChild) svg.removeChild(svg.firstChild);
         var defs = svgEl("defs", {});
-        var grad = svgEl("linearGradient", { id: "arcGrad", gradientUnits: "userSpaceOnUse", x1: "0", y1: "44.05", x2: "0", y2: "0" });
-        [["0", "#00A0E9"], [".32", "#0072CE"], [".62", "#004B9B"], ["1", "#002776"]].forEach(function (st) {
+        /* The topmost real stop in the window is the terminus whenever
+           it is within SLOTS stops; its ring is the gradient boundary
+           (see below). */
+        var topReal = null;
+        for (var ti = 0; ti < items.length; ti++) { if (items[ti].stop) { topReal = items[ti]; break; } }
+        var terminusInWindow = remaining <= SLOTS && !!topReal;
+        /* Coloured part of the arc. While stops continue past the
+           window it is the fixed full-height cyan-to-deep-blue
+           gradient. Once the terminus is in the window the gradient
+           is anchored to the terminus ring instead (real-bus photos,
+           terminus three stops ahead and two stops ahead): bright
+           cyan at the bottom by the next stop's big ring, through
+           blue, into vivid violet just below the terminus ring, and
+           dark violet-navy at the ring's centre — the violet peak
+           follows the ring down slot by slot as the bus advances,
+           including when the next stop is the terminus itself. The
+           top stop colour equals GRAY_STOPS[0] so the coloured and
+           dark gradients meet seamlessly at the ring. */
+        var grad = svgEl("linearGradient", { id: "arcGrad", gradientUnits: "userSpaceOnUse", x1: "0", y1: "44.05", x2: "0", y2: terminusInWindow ? topReal.cy.toFixed(2) : "0" });
+        (terminusInWindow
+          ? [["0", "#00A0E9"], [".38", "#0072CE"], [".78", "#5030c0"], [".93", "#3d2f96"], ["1", "#332a78"]]
+          : [["0", "#00A0E9"], [".32", "#0072CE"], [".62", "#004B9B"], ["1", "#002776"]]
+        ).forEach(function (st) {
           grad.appendChild(svgEl("stop", { offset: st[0], "stop-color": st[1] }));
         });
         defs.appendChild(grad);
-        var gradGray = svgEl("linearGradient", { id: "arcGradGray", gradientUnits: "userSpaceOnUse", x1: "0", y1: "44.05", x2: "0", y2: "0" });
+        /* where the dark navy-gray gradient takes over, as an arc
+           parameter: the band is cut across at that t — never a
+           horizontal clip. The boundary is the terminus ring itself:
+           the band runs cyan-blue-violet up to the terminus ring's
+           centre and sinks dark above it, through the empty slots to
+           the tip, so the boundary steps down one slot each time the
+           bus advances toward the terminus. grayFromT = 2 means no
+           dark region at all (stops continue past the window, tip
+           included — the whole arc keeps the blue gradient). There is
+           no all-dark case: even with one stop left, the coloured
+           gradient still runs up to that stop's ring. The dark
+           gradient is anchored at the boundary (y1 = the terminus
+           ring's height, offset 0 there, offset 1 at the tip), so its
+           darkening always spans exactly the empty stretch above the
+           terminus. */
+        var grayFromT = terminusInWindow ? topReal.t : 2;
+        var gradGray = svgEl("linearGradient", { id: "arcGradGray", gradientUnits: "userSpaceOnUse", x1: "0", y1: topReal ? topReal.cy.toFixed(2) : "44.05", x2: "0", y2: "0" });
         GRAY_STOPS.forEach(function (gs) {
           gradGray.appendChild(svgEl("stop", { offset: String(gs[0]), "stop-color": grayHex(gs[1], 1) }));
         });
@@ -9279,19 +9582,6 @@
             }));
           }
         });
-        /* where the gray gradient takes over, as an arc parameter: the
-           band is cut across at that t — never a horizontal clip — and
-           the overlay carries the gray gradient in the same user space,
-           so the brightness flow continues seamlessly from the coloured
-           part. The boundary is the terminus ring itself: the band stays
-           coloured up to the terminus ring's centre and turns gray above
-           it, through the empty slots to the tip. grayFromT = 2 means no
-           gray at all (stops continue past the window, tip included).
-           There is no all-gray case: even with one stop left, the band
-           stays coloured up to that stop's ring. */
-        var topReal = null;
-        for (var ti = 0; ti < items.length; ti++) { if (items[ti].stop) { topReal = items[ti]; break; } }
-        var grayFromT = remaining <= SLOTS && topReal ? topReal.t : 2;
         svg.appendChild(svgEl("path", { d: arcBandPath(), fill: "url(#arcGrad)" }));
         if (grayFromT < 2) svg.appendChild(svgEl("path", { d: arcBandTopPath(grayFromT), fill: "url(#arcGradGray)" }));
         items.forEach(function (it) {
@@ -9303,7 +9593,8 @@
             // horizontally as the sky-blue rule under the Japanese
             // name — leader and rule in a single stroke, so the kink
             // where it bends is always reproduced. Empty slots get the
-            // very same bent line, drawn from their gray ring; only the
+            // same bent line from their gray ring, in the dimmer
+            // steel-blue of the photo; only the
             // next stop's row has no blue line (it has the white rule
             // instead). The horizontal part replaces the CSS border the
             // name box used to draw (kept transparent there so the box
@@ -9320,7 +9611,7 @@
             svg.appendChild(svgEl("polyline", {
               points: (it.cx + ux * r).toFixed(2) + "," + (it.cy + uy * r).toFixed(2) +
                 " " + ex + "," + ey.toFixed(2) + " 97.8," + ey.toFixed(2),
-              fill: "none", stroke: "#008fd8", "stroke-width": "0.28"
+              fill: "none", stroke: it.stop ? "#008fd8" : "#35617c", "stroke-width": "0.28"
             }));
           }
         });
@@ -9331,12 +9622,12 @@
         // a white hollow ring, however close the terminus is — including
         // when the next stop is the terminus. An EMPTY slot's ring is
         // likewise hollow (never filled): only its outline is drawn, in
-        // the local gray of the gradient at that height, so the gray
-        // gradient of the band shows through its interior, exactly like
-        // a real stop's white ring shows the coloured band inside.
+        // the muted gray of the photo, so the dark gradient of the
+        // band shows through its interior, exactly like a real stop's
+        // white ring shows the coloured band inside.
         items.forEach(function (it) {
           if (!it.stop) {
-            svg.appendChild(ringEllipse(it.cx, it.cy, it.deg, it.w, it.aspect, "none", grayColorAt(it.cy, 0.5), 0.11));
+            svg.appendChild(ringEllipse(it.cx, it.cy, it.deg, it.w, it.aspect, "none", "#565b63", 0.11));
           } else {
             svg.appendChild(ringEllipse(it.cx, it.cy, it.deg, it.w, it.aspect, "none", "#ffffff", 0.12));
           }
@@ -9346,69 +9637,581 @@
       function renderInfo() {
         // 回送モード: 系統 and 経由 values are blank (the 経由 row itself
         // stays, label and rule included) and 行先 reads 回送 — display
-        // only; data.route / data.via / data.dest are never touched
-        /* No extra space between a value's characters normally; only
-           a short 2-character value spreads out by one half-width
-           space (.5em letter-spacing, 梶 山). Values of 3 or more
-           characters (3-digit route numbers included) keep the normal
-           tight tracking (-.05em), and
-           fitSize still keeps them on one line. The label-to-value
-           gap itself is the half-width space in the .info-row CSS,
-           unchanged. */
-        var spread = function (text, table) {
-          var n = Array.from(text || "").length;
-          for (var i = 0; i < table.length; i++) if (n <= table[i][0]) return table[i][1];
-          return table[table.length - 1][1];
-        };
+        // only; data.route / data.via / data.dest are never touched.
+        // 案内 values never spread out, however short: 系統 / 経由 /
+        // 行先 all keep the normal tight tracking (梶山行き included).
+        // Only the kanji stop name on the 次は / ここは screen opens
+        // up (see setNextName).
         var route = $("info-route");
         route.textContent = deadheadMode ? "" : fmtRoute(data.route);
-        var routeLs = spread(route.textContent, [[2, 0.5], [1e9, -0.05]]);
-        route.style.letterSpacing = routeLs + "em";
-        route.style.fontSize = fitSize(route.textContent, 5.5, 74, routeLs) + "cqw";
+        route.style.letterSpacing = "-.07em";
+        route.style.fontSize = fitSize(route.textContent, 5.5, 74, -0.07) + "cqw";
         $("info-via-row").style.display = (deadheadMode || data.via) ? "" : "none";
         var via = $("info-via");
         via.textContent = deadheadMode ? "" : data.via;
-        var viaLs = spread(via.textContent, [[2, 0.5], [1e9, -0.05]]);
-        via.style.letterSpacing = viaLs + "em";
-        via.style.fontSize = fitSize(via.textContent || "", 5.15, 77, viaLs) + "cqw";
+        via.style.letterSpacing = "-.07em";
+        via.style.fontSize = fitSize(via.textContent || "", 5.15, 77, -0.07) + "cqw";
         var dest = $("info-dest");
         var dt = deadheadMode ? "回送" : destText();
-        /* judged by the destination name itself, without the 行き
-           suffix. A 2-character destination spreads only between the
-           name's two characters, by one half-width space (.5em
-           tracking, 梶 山); the 行き suffix itself stays at the normal
-           tight tracking, set one half-width space (.5em) after the
-           name — 梶 山 行き.
-           Destinations of 3 or more characters (and 回送, which has no
-           行き) keep the single tight/spread tracking over the whole
-           string, as before */
-        var destBase = dt.replace(/行き$/, "");
-        var destChars = Array.from(destBase);
-        if (!deadheadMode && /行き$/.test(dt) && destChars.length === 2) {
-          dest.textContent = "";
-          var nameFirst = document.createElement("span");
-          nameFirst.textContent = destChars[0];
-          nameFirst.style.letterSpacing = ".5em";
-          var nameSecond = document.createElement("span");
-          nameSecond.textContent = destChars[1];
-          nameSecond.style.letterSpacing = "0em";
-          var yuki = document.createElement("span");
-          yuki.textContent = "行き";
-          yuki.style.letterSpacing = "-.05em";
-          yuki.style.marginLeft = ".5em";
-          dest.appendChild(nameFirst);
-          dest.appendChild(nameSecond);
-          dest.appendChild(yuki);
-          dest.style.letterSpacing = "0em";
-          /* effective extra width: .5em inside the name + .5em before
-             行き − .05em inside 行き, spread over the whole string */
-          dest.style.fontSize = fitSize(dt, 7.65, 77, 0.95 / Array.from(dt).length) + "cqw";
-        } else {
-          dest.textContent = dt;
-          var destLs = spread(destBase, [[2, 0.5], [1e9, -0.05]]);
-          dest.style.letterSpacing = destLs + "em";
-          dest.style.fontSize = fitSize(dt, 7.65, 77, destLs) + "cqw";
+        dest.textContent = dt;
+        dest.style.letterSpacing = "-.05em";
+        dest.style.fontSize = fitSize(dt, 7.65, 77, -0.05) + "cqw";
+      }
+
+      /* ---------- notice screen (お知らせ: railway delays) ----------
+         Delay information for the railways running through Yokohama
+         City, re-fetched every 5 minutes from two sources:
+         - primary: JR East's official Kanto train-information page
+           (https://traininfo.jreast.co.jp/train_info/kanto.aspx),
+           fetched through whichever CORS route answers first —
+           r.jina.ai Reader, cors.lol, corsfix, codetabs,
+           allorigins, then a direct fetch, 8 seconds per route —
+           and parsed with DOMParser — each .rosenBox gives the
+           line name, its status and a detail text from which the
+           cause and the expected resumption time are extracted
+           for the yellow band. The Reader route returns plain
+           text / markdown instead of HTML, so when no .rosenBox
+           is present the same information is picked out of the
+           text (line name, then the status wording after it).
+           The route that succeeded is remembered in localStorage
+           and tried first next time;
+         - secondary: the free 鉄道遅延情報のjson API
+           (https://tetsudo.rti-giken.jp/free/delay.json), which lists
+           only delayed lines (name / company) and covers the private
+           railways (相鉄・東急・京急・市営地下鉄 …) the JR page lacks.
+         Both are fetched and merged, de-duplicated by line with the
+         JR official entry winning. 発生時刻 shows the time the
+         information was fetched. A failed fetch must never be shown
+         as 平常 (no delays): "no delay information" appears only
+         when both sources were fetched and neither reported a
+         Yokohama line; if one source fails and the other reports
+         nothing, the screen says the information could not be
+         fetched. New LCD only; 回送モード never lets it interrupt
+         (showScreen pins info there). */
+      var NOTICE_JR_URL = "https://traininfo.jreast.co.jp/train_info/kanto.aspx";
+      var NOTICE_API = "https://tetsudo.rti-giken.jp/free/delay.json";
+      var noticeDelays = [];        // [{ja, en, company, at, causeJa, causeEn, resume, statusJa, statusEn}]
+      var noticeState = "unknown";  // unknown | ok | error
+      var noticeUpdatedAt = 0;      // ms epoch of the newest information shown
+      var noticeSig = "";
+      /* lines through Yokohama City, in display order; keys are matched
+         as substrings so API spelling variants (JR東海道本線, 京浜東北・
+         根岸線, 相鉄線 …) are picked up, and the first entry that
+         matches wins (specific 相鉄 lines before the generic 相鉄線).
+         Lines not in this table are not shown at all. */
+      var NOTICE_LINES = [
+        { keys: ["湘南新宿"], ja: "湘南新宿ライン", en: "Shōnan-Shinjuku Line" },
+        { keys: ["上野東京"], ja: "上野東京ライン", en: "Ueno-Tokyo Line" },
+        { keys: ["京浜東北"], ja: "京浜東北線", en: "Keihin-Tōhoku Line" },
+        { keys: ["根岸線"], ja: "根岸線", en: "Negishi Line" },
+        { keys: ["東海道"], ja: "東海道線", en: "Tōkaidō Line" },
+        { keys: ["横須賀線"], ja: "横須賀線", en: "Yokosuka Line" },
+        { keys: ["南武線"], ja: "南武線", en: "Nanbu Line" },
+        { keys: ["鶴見線"], ja: "鶴見線", en: "Tsurumi Line" },
+        /* 新横浜線 runs under both 相鉄 and 東急, and its name contains
+           横浜線, so these entries sit before 横浜線 and check the
+           company as well as the line name */
+        { keys: ["新横浜線"], companyKeys: ["東急"], ja: "東急新横浜線", en: "Tōkyū Shin-Yokohama Line" },
+        { keys: ["新横浜線"], companyKeys: ["相鉄", "相模"], ja: "相鉄新横浜線", en: "Sotetsu Shin-Yokohama Line" },
+        { keys: ["新横浜線"], ja: "新横浜線", en: "Shin-Yokohama Line" },
+        { keys: ["横浜線"], ja: "横浜線", en: "Yokohama Line" },
+        /* JR East lists the Sotetsu through service under this name;
+           it de-duplicates against the secondary API's plain 相鉄線 */
+        { keys: ["相鉄線直通"], ja: "相鉄線直通列車", en: "Sotetsu Line through service", group: "相鉄線" },
+        { keys: ["いずみ野線"], ja: "相鉄いずみ野線", en: "Sotetsu Izumino Line" },
+        { keys: ["相鉄本線"], ja: "相鉄本線", en: "Sotetsu Main Line" },
+        { keys: ["相鉄"], ja: "相鉄線", en: "Sotetsu Line", group: "相鉄線" },
+        { keys: ["東横線"], ja: "東急東横線", en: "Tōkyū Tōyoko Line" },
+        { keys: ["目黒線"], ja: "東急目黒線", en: "Tōkyū Meguro Line" },
+        { keys: ["田園都市線"], ja: "東急田園都市線", en: "Tōkyū Den-en-toshi Line" },
+        { keys: ["こどもの国線"], ja: "こどもの国線", en: "Kodomonokuni Line" },
+        { keys: ["京急本線"], ja: "京急本線", en: "Keikyū Main Line" },
+        { keys: ["逗子線"], ja: "京急逗子線", en: "Keikyū Zushi Line" },
+        { keys: ["みなとみらい線"], ja: "みなとみらい線", en: "Minatomirai Line" },
+        { keys: ["ブルーライン"], ja: "横浜市営地下鉄ブルーライン", en: "Yokohama Municipal Subway Blue Line" },
+        { keys: ["グリーンライン"], ja: "横浜市営地下鉄グリーンライン", en: "Yokohama Municipal Subway Green Line" },
+        { keys: ["市営地下鉄"], ja: "横浜市営地下鉄", en: "Yokohama Municipal Subway" },
+        { keys: ["シーサイドライン"], ja: "金沢シーサイドライン", en: "Kanazawa Seaside Line" }
+      ];
+      function noticeMatch(name, company) {
+        var s = String(name || "");
+        var co = String(company || "");
+        if (!s || s.indexOf("新幹線") !== -1) return null;
+        for (var i = 0; i < NOTICE_LINES.length; i++) {
+          var entry = NOTICE_LINES[i];
+          if (entry.companyKeys) {
+            var coOk = false;
+            for (var k = 0; k < entry.companyKeys.length; k++) {
+              if (co.indexOf(entry.companyKeys[k]) !== -1) coOk = true;
+            }
+            if (!coOk) continue;
+          }
+          for (var j = 0; j < entry.keys.length; j++) {
+            if (s.indexOf(entry.keys[j]) !== -1) return entry;
+          }
         }
+        return null;
+      }
+      function noticeTimeText(ms) {
+        if (!ms) return "--:--";
+        var d = new Date(ms);
+        return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+      }
+      function renderNotice() {
+        var scr = screens.notice;
+        if (!scr) return;
+        /* several delayed lines take turns, 4 seconds each */
+        var idx = noticeDelays.length > 1
+          ? Math.floor(Date.now() / 4000) % noticeDelays.length : 0;
+        var item = noticeDelays[idx] || null;
+        var sig = [noticeState, noticeUpdatedAt, idx, lcdFont,
+          item ? [item.ja, item.company, item.at, item.causeJa, item.resume,
+            item.statusJa].join("/") : ""].join("~");
+        if (sig === noticeSig) return;
+        noticeSig = sig;
+        $("notice-updated").textContent = noticeUpdatedAt
+          ? noticeTimeText(noticeUpdatedAt) + " 更新" : "";
+        scr.classList.toggle("empty", !item);
+        if (!item) {
+          $("notice-empty").textContent = noticeState === "ok"
+            ? "現在、横浜市内の鉄道に遅延情報はありません"
+            : "鉄道遅延情報を取得できませんでした";
+          return;
+        }
+        $("notice-clock").textContent = noticeTimeText(item.at || noticeUpdatedAt);
+        var ja = $("notice-line-ja");
+        ja.textContent = item.ja;
+        ja.style.fontSize = fitSize(item.ja, 6.4, 61, 0.02) + "cqw";
+        var en = $("notice-line-en");
+        en.textContent = item.en || item.company;
+        en.style.fontSize = fitSize(en.textContent, 4.6, 61, 0.01) + "cqw";
+        /* yellow band, as in the reference photo: the cause (or the
+           status when no cause could be extracted), then the expected
+           resumption time when known — otherwise the status under a
+           known cause, or the company and the usual note when the
+           secondary API reported a plain delay */
+        var bandJa = item.causeJa || item.statusJa || "遅延が発生しています";
+        var bandEn = item.causeEn || item.statusEn || "Trains are delayed";
+        var bja = $("notice-band-ja");
+        bja.textContent = bandJa;
+        bja.style.fontSize = fitSize(bandJa, 4.2, 72, 0) + "cqw";
+        var ben = $("notice-band-en");
+        ben.textContent = bandEn;
+        ben.style.fontSize = fitSize(bandEn, 2.5, 72, 0) + "cqw";
+        var secondJa, secondEn, noteEn;
+        if (item.resume) {
+          secondJa = "運転再開見込 " + item.resume;
+          secondEn = "Expected resumption of service " + item.resume;
+          noteEn = "";
+        } else if (item.causeJa) {
+          secondJa = item.statusJa || "遅延が発生しています";
+          secondEn = item.statusEn || "Trains are delayed";
+          noteEn = "";
+        } else {
+          secondJa = item.company;
+          secondEn = "詳しくは各鉄道会社のホームページをご確認ください";
+          noteEn = "Please check the railway company's website for details";
+        }
+        var co = $("notice-company");
+        co.textContent = secondJa;
+        co.style.display = secondJa ? "" : "none";
+        co.style.fontSize = fitSize(secondJa, 3.6, 72, 0) + "cqw";
+        var note = $("notice-note");
+        note.textContent = secondEn;
+        note.style.display = secondEn ? "" : "none";
+        note.style.fontSize = fitSize(secondEn, 2.6, 72, 0) + "cqw";
+        var noteEnEl = $("notice-note-en");
+        noteEnEl.textContent = noteEn;
+        noteEnEl.style.display = noteEn ? "" : "none";
+        noteEnEl.style.fontSize = fitSize(noteEn, 2.2, 72, 0) + "cqw";
+      }
+      /* causes named in the JR detail text, with the English shown
+         under them in the yellow band; the earliest keyword in the
+         text wins (the longer one on a tie), so 踏切安全確認 beats
+         the generic 安全確認 inside it */
+      var NOTICE_CAUSES = [
+        ["人身事故", "人身事故", "Personal injury accident"],
+        ["踏切事故", "踏切事故", "Level-crossing accident"],
+        ["踏切安全確認", "踏切安全確認", "Level-crossing safety check"],
+        ["踏切故障", "踏切故障", "Level-crossing equipment failure"],
+        ["線路内点検", "線路内点検", "Track inspection"],
+        ["線路内への人立入", "線路内人立入", "Trespasser on the track"],
+        ["線路内人立入", "線路内人立入", "Trespasser on the track"],
+        ["線路内立入", "線路内立入", "Trespasser on the track"],
+        ["線路内支障物", "線路内支障物", "Obstruction on the track"],
+        ["支障物", "支障物", "Obstruction on the track"],
+        ["飛来物", "飛来物", "Debris on the track"],
+        ["倒木", "倒木", "Fallen tree"],
+        ["架線断線", "架線断線", "Broken overhead wire"],
+        ["架線支障", "架線支障", "Overhead wire problem"],
+        ["停電", "停電", "Power outage"],
+        ["信号故障", "信号故障", "Signal failure"],
+        ["ポイント故障", "ポイント故障", "Switch failure"],
+        ["車両故障", "車両故障", "Train equipment failure"],
+        ["ホームドア故障", "ホームドア故障", "Platform door failure"],
+        ["ドア点検", "ドア点検", "Door inspection"],
+        ["車両点検", "車両点検", "Train inspection"],
+        ["設備点検", "設備点検", "Equipment inspection"],
+        ["信号点検", "信号点検", "Signal inspection"],
+        ["異音確認", "異音確認", "Unusual noise check"],
+        ["異音", "異音確認", "Unusual noise check"],
+        ["お客さま救護", "お客さま救護", "Assisting a passenger"],
+        ["お客様救護", "お客さま救護", "Assisting a passenger"],
+        ["急病人", "急病人", "Ill passenger"],
+        ["旅客転落", "旅客転落", "Passenger fall"],
+        ["強風", "強風", "Strong winds"],
+        ["大雨", "大雨", "Heavy rain"],
+        ["大雪", "大雪", "Heavy snow"],
+        ["地震", "地震", "Earthquake"],
+        ["濃霧", "濃霧", "Dense fog"],
+        ["安全確認", "安全確認", "Safety check"],
+        ["混雑", "混雑", "Crowding"],
+        ["通信障害", "通信障害", "Communication failure"],
+        ["システム障害", "システム障害", "System failure"],
+        ["工事", "工事", "Engineering work"]
+      ];
+      function noticeNorm(text) {
+        return String(text || "")
+          .replace(/[０-９]/g, function (c) {
+            return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+          })
+          .replace(/：/g, ":")
+          .replace(/[\s　]+/g, " ")
+          .trim();
+      }
+      function noticeCause(text) {
+        var best = null, bestAt = Infinity;
+        NOTICE_CAUSES.forEach(function (entry) {
+          var at = text.indexOf(entry[0]);
+          if (at === -1) return;
+          if (at < bestAt || (at === bestAt && best &&
+              entry[0].length > best[0].length)) {
+            best = entry; bestAt = at;
+          }
+        });
+        return best ? { ja: best[1], en: best[2] } : null;
+      }
+      /* 運転再開は８時５０分頃 / 8時50分頃運転再開見込 and friends;
+         the time must sit next to 再開 so an accident time earlier in
+         the text is never mistaken for the resumption time */
+      function noticeResume(text) {
+        var patterns = [
+          /運転再開(?:見込|予定)?は?\s*(\d{1,2})時(\d{1,2})分/,
+          /(\d{1,2})時(\d{1,2})分頃?\s*(?:に)?運転再開/,
+          /再開(?:見込|予定)?は?\s*(\d{1,2})時(\d{1,2})分/,
+          /運転再開(?:見込|予定)?[:\s]*(\d{1,2}):(\d{2})/,
+          /(\d{1,2}):(\d{2})頃?\s*(?:に)?運転再開/
+        ];
+        for (var i = 0; i < patterns.length; i++) {
+          var m = text.match(patterns[i]);
+          if (!m) continue;
+          var hh = parseInt(m[1], 10), mm = parseInt(m[2], 10);
+          if (hh > 23) hh -= 24;
+          if (hh < 0 || hh > 23 || mm > 59) continue;
+          return ("0" + hh).slice(-2) + ":" + ("0" + mm).slice(-2);
+        }
+        return "";
+      }
+      function noticeStatusJa(status) {
+        return status === "遅延" ? "遅延が発生しています" : status;
+      }
+      function noticeStatusEn(status) {
+        if (status.indexOf("直通運転中止") !== -1) return "Through service suspended";
+        if (status.indexOf("一部運休") !== -1) return "Some trains cancelled";
+        if (status.indexOf("見合わせ") !== -1) return "Service suspended";
+        if (status.indexOf("運休") !== -1 || status.indexOf("運転休止") !== -1 ||
+            status.indexOf("取りやめ") !== -1) return "Trains cancelled";
+        if (status.indexOf("間引き") !== -1) return "Reduced service";
+        if (status.indexOf("徐行") !== -1) return "Trains running at reduced speed";
+        if (status.indexOf("運転変更") !== -1) return "Service changes";
+        if (status.indexOf("遅延") !== -1) return "Trains are delayed";
+        return "Service disruption";
+      }
+      function noticeFetchText(url) {
+        var ctrl = null, timer = null;
+        var opts = { cache: "no-store" };
+        if (typeof AbortController !== "undefined") {
+          ctrl = new AbortController();
+          opts.signal = ctrl.signal;
+          timer = setTimeout(function () { ctrl.abort(); }, 8000);
+        }
+        return fetch(url, opts).then(function (r) {
+          if (timer) clearTimeout(timer);
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.text();
+        }, function (e) {
+          if (timer) clearTimeout(timer);
+          throw e;
+        });
+      }
+      /* try each route in turn; a response the parser rejects (an
+         error page from a proxy, say) falls through to the next.
+         The route that worked is remembered and tried first on
+         the next fetch, so a dead proxy is only waited on once */
+      function noticeFetchVia(routes, parse, storeKey) {
+        var i = 0;
+        function attempt() {
+          if (i >= routes.length) return Promise.reject(new Error("all routes failed"));
+          var route = routes[i++];
+          return noticeFetchText(route.url).then(parse).then(function (items) {
+            try { localStorage.setItem(storeKey, route.id); } catch (e) { /* storage unavailable */ }
+            return items;
+          }).catch(attempt);
+        }
+        return attempt();
+      }
+      function noticeRoutes(url, storeKey) {
+        var routes = [
+          { id: "jina", url: "https://r.jina.ai/" + url },
+          { id: "corslol", url: "https://api.cors.lol/?url=" + encodeURIComponent(url) },
+          /* corsfix takes the target unencoded after the "?" */
+          { id: "corsfix", url: "https://proxy.corsfix.com/?" + url },
+          { id: "codetabs", url: "https://api.codetabs.com/v1/proxy?quest=" + url },
+          { id: "allorigins", url: "https://api.allorigins.win/raw?url=" + encodeURIComponent(url) },
+          { id: "direct", url: url }
+        ];
+        var preferred = null;
+        try { preferred = localStorage.getItem(storeKey); } catch (e) { /* storage unavailable */ }
+        routes.sort(function (a, b) {
+          return (b.id === preferred ? 1 : 0) - (a.id === preferred ? 1 : 0);
+        });
+        return routes;
+      }
+      /* JR East official page: one .rosenBox per line, holding the
+         line name (.rosen_nameBox_inn .name), the status and the
+         detail text (.rosen_infoBox .status / .status_Text). Lines
+         in 平常運転 are skipped, as are お知らせ-only notices
+         (planned engineering-work suspensions and the like). */
+      /* text form of the JR page (the r.jina.ai Reader route, or
+         any proxy that hands back stripped text): each line name
+         is followed by its status wording and detail sentence.
+         For every Yokohama line, the occurrence whose following
+         text — up to the next line name, Yokohama or not —
+         actually contains a status word wins, so navigation
+         listings of the names alone are passed over. Fewer than
+         five lines found with a status means this is not the JR
+         page at all: fail, never report 平常 on a guess. */
+      var NOTICE_TEXT_BOUNDARIES = ["山手線", "中央線", "総武線", "埼京線",
+        "常磐線", "宇都宮線", "高崎線", "京葉線", "武蔵野線", "青梅線",
+        "五日市線", "八高線", "川越線", "相模線", "伊東線", "内房線",
+        "外房線", "成田線", "鹿島線", "水戸線", "日光線", "烏山線",
+        "両毛線", "吾妻線", "上越線", "信越本線", "羽越本線", "磐越西線",
+        "東北本線", "奥羽本線", "田沢湖線", "奥羽", "新幹線", "りんかい線",
+        "ゆりかもめ", "日暮里・舎人ライナー"];
+      var NOTICE_TEXT_STATUSES = ["平常運転", "直通運転中止", "運転見合わせ",
+        "一部運休", "間引き運転", "徐行運転", "運転変更", "運休", "遅延",
+        "お知らせ"];
+      function parseNoticeJrText(raw) {
+        var text = noticeNorm(String(raw || "")
+          .replace(/<script[\s\S]*?<\/script>/gi, " ")
+          .replace(/<style[\s\S]*?<\/style>/gi, " ")
+          .replace(/<[^>]+>/g, " ")
+          .replace(/!?\[[^\]]*\]\([^)]*\)/g, function (m) {
+            var inner = m.match(/\[([^\]]*)\]/);
+            return inner ? inner[1] : " ";
+          })
+          .replace(/[#>*`_~|]+/g, " "));
+        /* every place a line name (target or boundary) starts a
+           heading: followed by a space or straight by a status
+           word. A name mentioned inside a detail sentence
+           (横須賀線内での…) is not a heading and must neither
+           end the previous line's segment nor count as that
+           line's own status */
+        var starts = [];
+        function collect(word) {
+          var at = text.indexOf(word);
+          while (at !== -1) {
+            var after = text.slice(at + word.length);
+            var heading = !after || after.charAt(0) === " " ||
+              NOTICE_TEXT_STATUSES.some(function (status) {
+                return after.indexOf(status) === 0;
+              });
+            if (heading) starts.push(at);
+            at = text.indexOf(word, at + word.length);
+          }
+        }
+        NOTICE_LINES.forEach(function (entry) {
+          entry.keys.forEach(collect);
+        });
+        NOTICE_TEXT_BOUNDARIES.forEach(collect);
+        starts.sort(function (a, b) { return a - b; });
+        function segmentFrom(at) {
+          var end = Math.min(text.length, at + 800);
+          for (var i = 0; i < starts.length; i++) {
+            if (starts[i] <= at) continue;
+            /* 京浜東北・根岸線 is one heading: a name starting
+               right after this one with no space between belongs
+               to the same heading, not the next line */
+            if (starts[i] - at <= 14 &&
+                text.slice(at, starts[i]).indexOf(" ") === -1) continue;
+            end = Math.min(end, starts[i]);
+            break;
+          }
+          return text.slice(at, end);
+        }
+        var found = [], seen = {}, matched = {};
+        NOTICE_LINES.forEach(function (entry, entryIndex) {
+          /* the JR page lists only the JR lines and the 相鉄直通
+             service (the first entries); the rest are API-only */
+          if (entryIndex > 12 || entry.companyKeys) return;
+          /* the real heading has its status word right after the
+             name; a mention inside another line's detail sentence
+             has it much further away, so the occurrence with the
+             closest status word wins */
+          var best = null;
+          entry.keys.forEach(function (key) {
+            var at = text.indexOf(key);
+            while (at !== -1) {
+              /* 東海道新幹線 and 新横浜線 are not the target line */
+              var before = at > 0 ? text.charAt(at - 1) : "";
+              var after = text.slice(at + key.length, at + key.length + 3);
+              if (after.indexOf("新幹線") !== 0 && before !== "新" &&
+                  before !== "・") {
+                var seg = segmentFrom(at);
+                var status = "", statusAt = Infinity;
+                NOTICE_TEXT_STATUSES.forEach(function (word) {
+                  var w = seg.indexOf(word);
+                  if (w !== -1 && w < statusAt) { status = word; statusAt = w; }
+                });
+                if (status && statusAt <= key.length + 60 &&
+                    (!best || statusAt < best.statusAt)) {
+                  best = { seg: seg, status: status, statusAt: statusAt };
+                }
+              }
+              at = text.indexOf(key, at + key.length);
+            }
+          });
+          if (!best) return;
+          var dedupe = entry.group || entry.ja;
+          matched[dedupe] = true;
+          if (best.status === "平常運転" || best.status === "お知らせ") return;
+          if (seen[dedupe]) return;
+          seen[dedupe] = true;
+          var cause = noticeCause(best.seg);
+          found.push({
+            ja: entry.ja, en: entry.en, company: "JR東日本", at: Date.now(),
+            order: NOTICE_LINES.indexOf(entry), dedupe: dedupe,
+            causeJa: cause ? cause.ja : "", causeEn: cause ? cause.en : "",
+            resume: noticeResume(best.seg),
+            statusJa: noticeStatusJa(best.status),
+            statusEn: noticeStatusEn(best.status)
+          });
+        });
+        if (Object.keys(matched).length < 5) throw new Error("unexpected response");
+        return found;
+      }
+      function parseNoticeJr(html) {
+        if (typeof DOMParser === "undefined") return parseNoticeJrText(html);
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        var boxes = doc.querySelectorAll(".rosenBox");
+        if (!boxes.length) return parseNoticeJrText(html);
+        var found = [], seen = {}, matched = {};
+        Array.prototype.forEach.call(boxes, function (box) {
+          var nameEl = box.querySelector(".rosen_nameBox_inn .name") ||
+                       box.querySelector(".name");
+          var statusEl = box.querySelector(".rosen_infoBox .status") ||
+                         box.querySelector(".status");
+          var detailEl = box.querySelector(".rosen_infoBox .status_Text") ||
+                         box.querySelector(".status_Text");
+          var name = noticeNorm(nameEl && nameEl.textContent);
+          var status = noticeNorm(statusEl && statusEl.textContent);
+          var detail = noticeNorm(detailEl && detailEl.textContent);
+          var m = noticeMatch(name, "JR東日本");
+          if (!m) return;
+          matched[m.group || m.ja] = true;
+          if (!status || status.indexOf("平常運転") !== -1) return;
+          if (status.indexOf("お知らせ") !== -1 &&
+              !/(遅延|見合わせ|運休|中止|再開)/.test(status)) return;
+          var key = m.group || m.ja;
+          if (seen[key]) return;
+          seen[key] = true;
+          var cause = noticeCause(detail + " " + status);
+          found.push({
+            ja: m.ja, en: m.en, company: "JR東日本", at: Date.now(),
+            order: NOTICE_LINES.indexOf(m), dedupe: key,
+            causeJa: cause ? cause.ja : "", causeEn: cause ? cause.en : "",
+            resume: noticeResume(detail),
+            statusJa: noticeStatusJa(status), statusEn: noticeStatusEn(status)
+          });
+        });
+        /* the Kanto page always lists the Yokohama JR lines; far
+           fewer matches means a proxy handed back something else
+           — try reading it as text before giving up on the route */
+        if (Object.keys(matched).length < 5) return parseNoticeJrText(html);
+        return found;
+      }
+      /* secondary source: the 鉄道遅延情報 json, delayed lines only,
+         with no cause or resumption time */
+      function parseNoticeApi(text) {
+        var list;
+        try {
+          list = JSON.parse(text);
+        } catch (e) {
+          /* the Reader route wraps the JSON in markdown text */
+          var from = text.indexOf("["), to = text.lastIndexOf("]");
+          if (from === -1 || to <= from) throw e;
+          list = JSON.parse(text.slice(from, to + 1));
+        }
+        if (!Array.isArray(list)) throw new Error("unexpected response");
+        var found = [], seen = {};
+        list.forEach(function (row) {
+          if (!row) return;
+          var m = noticeMatch(row.name, row.company);
+          if (!m) return;
+          var key = m.group || m.ja;
+          if (seen[key]) return;
+          seen[key] = true;
+          found.push({
+            ja: m.ja, en: m.en, company: String(row.company || ""),
+            at: Date.now(), order: NOTICE_LINES.indexOf(m), dedupe: key,
+            causeJa: "", causeEn: "", resume: "",
+            statusJa: "遅延が発生しています", statusEn: "Trains are delayed"
+          });
+        });
+        return found;
+      }
+      var noticeFetching = false;
+      function fetchNotice() {
+        if (noticeFetching) return;
+        if (typeof fetch === "undefined") {
+          noticeState = "error"; noticeSig = ""; renderNotice(); return;
+        }
+        noticeFetching = true;
+        function settle(promise) {
+          return promise.then(function (items) {
+            return { ok: true, items: items };
+          }, function () {
+            return { ok: false, items: [] };
+          });
+        }
+        var jr = settle(noticeFetchVia(
+          noticeRoutes(NOTICE_JR_URL, "yokohamaBusLcd.noticeRoute.jr.v1"),
+          parseNoticeJr, "yokohamaBusLcd.noticeRoute.jr.v1"));
+        var api = settle(noticeFetchVia(
+          noticeRoutes(NOTICE_API, "yokohamaBusLcd.noticeRoute.api.v1"),
+          parseNoticeApi, "yokohamaBusLcd.noticeRoute.api.v1"));
+        Promise.all([jr, api]).then(function (results) {
+          noticeFetching = false;
+          /* JR official entries first, so they win the de-duplication */
+          var seen = {}, merged = [];
+          results.forEach(function (res) {
+            res.items.forEach(function (item) {
+              if (seen[item.dedupe]) return;
+              seen[item.dedupe] = true;
+              merged.push(item);
+            });
+          });
+          merged.sort(function (a, b) { return a.order - b.order; });
+          noticeDelays = merged;
+          /* 平常 is claimed only when both sources answered and
+             neither reported a Yokohama line */
+          noticeState = (merged.length || (results[0].ok && results[1].ok))
+            ? "ok" : "error";
+          noticeUpdatedAt = (results[0].ok || results[1].ok) ? Date.now() : 0;
+          noticeSig = "";
+          renderNotice();
+          renderStatus();
+        });
       }
 
       /* ---------- old-type LCD (旧型) rendering ----------
@@ -9648,7 +10451,37 @@
         oldSig = null;
         /* switching into old mid stop-request: start the ticker from here */
         if (lcdType === "old" && currentScreen === "stopreq") oldTickerUntil = Date.now() + 34000;
-        renderOld();
+        /* お知らせ is new-LCD only: switching to the old unit releases a
+           pinned notice and takes the screen down at once */
+        if (lcdType === "old" && screenMode === "notice") {
+          screenMode = "auto";
+          var segBtns = $("seg-screens").querySelectorAll("button");
+          for (var j = 0; j < segBtns.length; j++) {
+            segBtns[j].setAttribute("aria-pressed", segBtns[j].getAttribute("data-screen") === "auto" ? "true" : "false");
+          }
+        }
+        if (lcdType === "old" && currentScreen === "notice") showScreen(atOrigin() ? "info" : enRoute ? "next" : "this");
+        else renderOld();
+        renderStatus();
+      }
+      function setLcdFont(f) {
+        lcdFont = f === "biz" ? "biz" : "mplus";
+        /* saved, unlike LCDタイプ: the choice survives a reload */
+        try { localStorage.setItem(LCDFONT_KEY, lcdFont); } catch (e) { /* storage unavailable */ }
+        $("screen").classList.toggle("font-biz", lcdFont === "biz");
+        var btns = document.querySelectorAll("button[data-lcdfont]");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-lcdfont") === lcdFont ? "true" : "false");
+        }
+        renderAll(); // re-fit every size in the newly selected font
+        /* the newly selected font may not be loaded yet (its subsets
+           load on first use): once it lands, measure and draw again
+           so no line keeps a size fitted to the fallback font */
+        if (document.fonts && document.fonts.load) {
+          document.fonts.load(lcdFontWeight() + ' 100px ' + lcdFontFamily(), "あいうえお漢字ABCabc0123")
+            .then(function () { renderAll(); })
+            .catch(function () { /* font unavailable: fallback stays */ });
+        }
       }
 
       /* ---------- doors ---------- */
@@ -9714,8 +10547,13 @@
         // outright — only 情報 stays usable while the bus is at the origin
         var segBtns = $("seg-screens").querySelectorAll("button");
         for (var j = 0; j < segBtns.length; j++) {
-          // 回送モード pins the info screen: screen switching is inert
-          segBtns[j].disabled = deadheadMode || (segBtns[j].getAttribute("data-screen") !== "info" && atOrigin());
+          var ds = segBtns[j].getAttribute("data-screen");
+          // 回送モード pins the info screen: screen switching is inert.
+          // At the origin only 情報 (and お知らせ, pressed by hand) work;
+          // お知らせ is a new-LCD screen, so it is inert on the old unit
+          segBtns[j].disabled = deadheadMode ||
+            (atOrigin() && ds !== "info" && ds !== "notice") ||
+            (ds === "notice" && lcdType === "old");
         }
         if (screenMode === "info" && !atOrigin() && !deadheadMode) {
           screenMode = "auto";
@@ -9749,7 +10587,7 @@
         // display changes.
         var cur = effStops()[Math.max(0, nextStopIdx() - 1)];
         var ns = nextStop();
-        var scrNames = { next: "次停表示", this: "ここは（停車中）", map: "停留所一覧", caution: "注意喚起", stopreq: "つぎ止まります", info: "系統・行先情報", depart: "発車時注意喚起（手すり・つり革）" };
+        var scrNames = { next: "次停表示", this: "ここは（停車中）", map: "停留所一覧", caution: "注意喚起", stopreq: "つぎ止まります", info: "系統・行先情報", depart: "発車時注意喚起（手すり・つり革）", notice: "お知らせ（鉄道遅延情報）" };
         var html = "現在地：<b>" + (cur ? escHtml(cur.name) : "―") + "</b>";
         if (ns) html += "　→　次は <b>" + escHtml(ns.name) + "</b>";
         else html += "　（終点に到着しています）";
@@ -9771,6 +10609,7 @@
         renderThis();
         renderMap();
         renderInfo();
+        renderNotice();
         renderOld();
         renderStatus();
         syncJumpSelect();
@@ -9778,6 +10617,7 @@
 
       function showScreen(name) {
         if (deadheadMode && name !== "depart") name = "info"; // 回送モード: pinned to the info screen — the departure caution screen is the one exception
+        if (lcdType === "old" && name === "notice") name = atOrigin() ? "info" : enRoute ? "next" : "this"; // お知らせ is new-LCD only
         var changed = currentScreen !== name;
         if (changed) {
           currentScreen = name;
@@ -9788,20 +10628,29 @@
         // rebuild the route-map overlay at the moment its screen becomes
         // visible, so the arc / rings / leader lines are always painted
         // from a visible layout (an overlay built while the screen was
-        // display:none went unpainted in some browsers/webviews)
+        // display:none went unpainted in some browsers/webviews). The
+        // next/this screens re-render for the same reason: their English
+        // line's shrink-to-fit check needs a visible layout to measure.
         if (changed && name === "map") renderMap();
+        if (changed && name === "next") renderNext();
+        if (changed && name === "this") renderThis();
+        if (changed && name === "notice") { noticeSig = ""; renderNotice(); }
         renderOld();
         renderStatus();
       }
 
       /* ---------- screen cycle ---------- */
-      var DUR = { next: 6000, map: 6000, caution: 5000, info: 6000 };
+      var DUR = { next: 6000, map: 6000, caution: 5000, info: 6000, notice: 6000 };
       function rotation() {
         // the info screen never appears in the rotation away from the
         // origin; at the origin it is not part of a rotation at all — tick()
         // holds it on its own for as long as the bus is standing there
         if (atOrigin()) return ["info", "next", "map", "caution"];
-        return ["next", "map", "caution"];
+        var rot = ["next", "map", "caution"];
+        // お知らせ joins the cycle only while a Yokohama railway is
+        // actually delayed (and only on the new LCD)
+        if (lcdType === "new" && noticeDelays.length) rot.push("notice");
+        return rot;
       }
       function processDoors(now) {
         // door motion completion; called from tick and from renderStatus so the
@@ -9833,6 +10682,7 @@
         var altNow = Math.floor(now / 3000) % 2 === 1;
         screens.next.classList.toggle("alt", altNow);
         screens.this.classList.toggle("alt", altNow);
+        if (currentScreen === "notice") renderNotice(); // delayed lines take turns
         renderOld(); // old LCD: A/B/C phase + clock (no-op in new mode)
         // 回送モード: the info screen stays up through door operations,
         // すすむ and everything else (showScreen enforces it too) — except
@@ -9859,6 +10709,9 @@
         if (atOrigin()) {
           if (now < departHoldUntil) { showScreen("depart"); return; }
           if (currentScreen === "depart") screenShownAt = now; // hold expired: back to info
+          // お知らせ pressed by hand is the one manual exception at the
+          // origin; the automatic cycle never brings it up here
+          if (screenMode === "notice" && lcdType === "new") { showScreen("notice"); return; }
           showScreen("info");
           return;
         }
@@ -9890,11 +10743,31 @@
         if (stopRequested && currentScreen === "stopreq" && now >= stopReqShowUntil) {
           screenShownAt = now; // fall back into the cycle
         }
+        /* standing at a stop (not yet departed): closing the doors
+           fired the departure caution above, but once its hold ends
+           the display falls back to ここは and stays there — door
+           closing alone never moves on to 次は. The 次は cycle
+           begins only when すすむ is pressed (advance() sets
+           enRoute); auto-drive presses it on the operator's behalf,
+           on the same 15-second cadence as while running. A screen
+           pinned by hand still shows, as before. */
+        if (!enRoute && screenMode === "auto") {
+          showScreen("this");
+          if (autoDrive && !isTerminus() && now - lastDriveAt >= 15000) {
+            lastDriveAt = now;
+            advance();
+          }
+          return;
+        }
         if (screenMode !== "auto") { showScreen(screenMode); return; }
         var rot = rotation();
         var idx = rot.indexOf(currentScreen);
         if (idx === -1) { showScreen(rot[0]); return; }
-        if (now - screenShownAt >= (DUR[currentScreen] || 6000)) {
+        // お知らせ stays long enough for every delayed line to appear
+        var dur = currentScreen === "notice"
+          ? Math.min(20000, Math.max(DUR.notice, noticeDelays.length * 4000))
+          : (DUR[currentScreen] || 6000);
+        if (now - screenShownAt >= dur) {
           showScreen(rot[(idx + 1) % rot.length]);
         }
         if (autoDrive && !isTerminus() && now - lastDriveAt >= 15000) {
@@ -10585,14 +11458,16 @@
           headingIdx--;
           if (headingIdx <= atStop) { enRoute = false; headingIdx = atStop + 1; }
           screenShownAt = 0;
-          if (screenMode === "auto") showScreen(atOrigin() ? "info" : "next");
+          if (screenMode === "auto") showScreen(atOrigin() ? "info" : enRoute ? "next" : "this");
           renderAll();
           return;
         }
         if (atStop > 0) {
           atStop--; headingIdx = atStop + 1; infoHoldUntil = 0; screenShownAt = 0;
-          // stepping back onto the origin lands on the info screen directly
-          if (screenMode === "auto") showScreen(atStop === 0 ? "info" : "next");
+          // stepping back onto the origin lands on the info screen
+          // directly; anywhere else the bus is standing at that stop,
+          // so ここは shows until すすむ is pressed
+          if (screenMode === "auto") showScreen(atStop === 0 ? "info" : "this");
         }
         renderAll();
       }
@@ -10606,9 +11481,9 @@
          The 停留所へジャンプ select in the control panel: choosing a
          stop arrives the bus at that stop on the spot — both doors
          closed, not en route, no stop request — with the normal
-         post-arrival display (the info screen at the origin, the
-         次は screen pointing at the following stop anywhere else,
-         the terminus state at the last stop). The jump is SILENT:
+         standing display (the info screen at the origin, the
+         ここは screen anywhere else until すすむ is pressed).
+         The jump is SILENT:
          every sound that may be playing is stopped first and nothing
          new is started. It also works while the doors are open or
          moving: the doors are simply put to "closed". The auto-drive
@@ -10636,7 +11511,7 @@
         lastDriveAt = now; // reset the auto-drive timer
         screenShownAt = 0; // restart the screen cycle from the top
         if (atOrigin()) showScreen("info");
-        else if (screenMode === "auto") showScreen("next");
+        else if (screenMode === "auto") showScreen("this");
         renderAll();
       }
       /* keep the jump select's options in sync with the running order
@@ -10724,12 +11599,14 @@
         var b = e.target.closest("button[data-screen]");
         if (!b || deadheadMode) return; // 回送モード: screen switching is inert
         if (b.getAttribute("data-screen") === "info" && !atOrigin()) return; // info is origin-only
-        if (atOrigin() && b.getAttribute("data-screen") !== "info") return; // at the origin only 情報 works
+        if (b.getAttribute("data-screen") === "notice" && lcdType === "old") return; // お知らせ is new-LCD only
+        if (atOrigin() && b.getAttribute("data-screen") !== "info" && b.getAttribute("data-screen") !== "notice") return; // at the origin only 情報 (and a hand-pressed お知らせ) works
         screenMode = b.getAttribute("data-screen");
         var btns = this.querySelectorAll("button");
         for (var i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", btns[i] === b ? "true" : "false");
         screenShownAt = Date.now();
-        if (screenMode !== "auto") showScreen(screenMode); else showScreen("next");
+        if (screenMode !== "auto") showScreen(screenMode);
+        else showScreen(enRoute ? "next" : "this"); // standing at a stop: ここは until すすむ
       });
       $("btn-autodrive").addEventListener("click", function () {
         autoDrive = !autoDrive;
@@ -10805,7 +11682,7 @@
           else if (atOrigin()) showScreen("info");
           else if (!doorsAllClosed()) showScreen("this");
           else if (screenMode !== "auto" && screenMode !== "info") showScreen(screenMode);
-          else showScreen("next");
+          else showScreen(enRoute ? "next" : "this"); // standing at a stop: ここは until すすむ
         }
         commSendState(true);
       }
@@ -10818,7 +11695,9 @@
         setLcdType(b.getAttribute("data-lcdtype"));
       });
       /* home (save selection) settings popup: same LCDタイプ setting,
-         applied immediately via setLcdType (session-only, not saved) */
+         applied immediately via setLcdType (session-only, not saved),
+         plus the フォント switch (M PLUS 1 / BIZ UDPゴシック), which
+         lives here only and is saved across reloads */
       function closeHomeSettings() { $("home-settings-modal").hidden = true; }
       $("btn-home-settings").addEventListener("click", function () {
         $("home-settings-modal").hidden = false;
@@ -10827,6 +11706,11 @@
         var b = e.target.closest("button[data-lcdtype]");
         if (!b) return;
         setLcdType(b.getAttribute("data-lcdtype"));
+      });
+      $("seg-lcdfont-home").addEventListener("click", function (e) {
+        var b = e.target.closest("button[data-lcdfont]");
+        if (!b) return;
+        setLcdFont(b.getAttribute("data-lcdfont"));
       });
       $("home-settings-close").addEventListener("click", closeHomeSettings);
       $("home-settings-done").addEventListener("click", closeHomeSettings);
@@ -10837,6 +11721,7 @@
         if (e.key === "Escape" && !$("home-settings-modal").hidden) closeHomeSettings();
       });
       setLcdType(lcdType); // always start as 新型; syncs both toggles
+      setLcdFont(lcdFont); // restore the saved フォント; syncs the toggle
       document.addEventListener("keydown", function (e) {
         if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
         if (!appStarted) return; // on the save selection screen the bus controls are inert
@@ -12634,6 +13519,10 @@
       renderSaveList();
       renderOfficialList();
       showScreen("info"); // a launch always starts at the origin stop, on the info screen
+      // railway delay information for the お知らせ screen: fetch now and
+      // re-fetch every 5 minutes (a failure simply shows no notice)
+      fetchNotice();
+      setInterval(fetchNotice, 5 * 60 * 1000);
       // preload + decode the stop chime / announcement NOW, at page load,
       // so the first press of the stop button sounds instantly
       preloadStopAudio();
@@ -12646,6 +13535,13 @@
       // ready for the first render, measure again once it has loaded
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(function () { renderAll(); });
+        // a subset that only loads when its glyphs first appear (e.g.
+        // the Latin of a long English stop name) can land after
+        // fonts.ready; re-measure then too, so no line keeps a size
+        // fitted to the fallback font
+        if (document.fonts.addEventListener) {
+          document.fonts.addEventListener("loadingdone", function () { renderAll(); });
+        }
       }
     </script>
   </body>
