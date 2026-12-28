@@ -420,8 +420,10 @@
          field carries the message on its own */
       .notice-empty {
         height: 87.5%; display: none; align-items: center; justify-content: center;
+        flex-direction: column; gap: 2.2cqw;
         text-align: center; font-size: 4.2cqw; line-height: 1.55; padding: 0 6cqw;
       }
+      .notice-empty-route { font-size: 2cqw; line-height: 1.3; color: #9db8c6; }
       .scr-notice.empty .notice-main, .scr-notice.empty .notice-band { display: none; }
       .scr-notice.empty .notice-empty { display: flex; }
 
@@ -1168,7 +1170,7 @@
                 <div class="nb-note-en" id="notice-note-en">Please check the railway company's website for details</div>
               </div>
             </div>
-            <div class="notice-empty" id="notice-empty"></div>
+            <div class="notice-empty" id="notice-empty"><div id="notice-empty-text"></div><div class="notice-empty-route" id="notice-empty-route"></div></div>
           </div>
 
           <!-- bottom bar -->
@@ -2252,12 +2254,12 @@
         "汐見台小学校前": { kana: "しおみだいしょうがっこうまえ", en: "Shiomidai Elementary School", zh: "汐见台小学前", ko: "시오미다이 초등학교 앞" },
         "久良岐公園前": { kana: "くらきこうえんまえ", en: "Kuraki Park", zh: "久良岐公园前", ko: "구라키 공원 앞" },
         "汐見台一丁目": { kana: "しおみだいいっちょうめ", en: "Shiomidai-1chōme", zh: "汐见台一丁目", ko: "시오미다이 1초메" },
-        "若葉台中学校前": { kana: "わかばだいちゅうがっこうまえ", en: "Wakabadai Junior High School", zh: "若叶台中学前", ko: "와카바다이 중학교 앞" },
-        "若葉台近隣公園前": { kana: "わかばだいきんりんこうえんまえ", en: "Wakabadai Neighborhood Park", zh: "若叶台近邻公园前", ko: "와카바다이 근린공원 앞" },
+        "若葉台中学校前": { kana: "わかばだいちゅうがっこうまえ", en: "Wakabadai-chugakko-mae [Wakabadai J.H. Sch.]", zh: "若叶台中学前", ko: "와카바다이 츄갓코 앞 [와카바다이 중학교]" },
+        "若葉台近隣公園前": { kana: "わかばだいきんりんこうえんまえ", en: "Wakabadai-kinrin-koen-mae [Wakabadai-kinrin Park]", zh: "若叶台近邻公园前", ko: "와카바다이 킨린코엔 앞 [와카바다이 킨린 공원]" },
         "消防出張所前": { kana: "しょうぼうしゅっちょうじょまえ", en: "Fire Station Branch", zh: "消防出张所前", ko: "소방 출장소 앞" },
         "保育園前": { kana: "ほいくえんまえ", en: "Hoikuen-mae", zh: "保育园前", ko: "보육원 앞" },
-        "若葉台南": { kana: "わかばだいみなみ", en: "Wakabadai-Minami", zh: "若叶台南", ko: "와카바다이 미나미" },
-        "地区公園": { kana: "ちくこうえん", en: "Chiku Park", zh: "地区公园", ko: "지구 공원" },
+        "若葉台南": { kana: "わかばだいみなみ", en: "Wakabadai-minami", zh: "若叶台南", ko: "와카바다이 미나미" },
+        "地区公園": { kana: "ちくこうえん", en: "Chiku-koen [Park]", zh: "地区公园", ko: "치쿠코엔 [공원]" },
         "本牧ふ頭A突堤中央": { kana: "ほんもくふとうえーとっていちゅうおう", en: "Honmoku Pier A Wharf Center", zh: "本牧码头A突堤中央", ko: "혼모쿠 부두 A 돌제 중앙" },
         "本牧ふ頭A突堤7号": { kana: "ほんもくふとうえーとっていななごう", en: "Honmoku Pier A Wharf No.7", zh: "本牧码头A突堤7号", ko: "혼모쿠 부두 A 돌제 7호" },
         "本町一丁目": { kana: "ほんちょういっちょうめ", en: "Honchō-1chōme", zh: "本町一丁目", ko: "혼초 1초메" },
@@ -9663,10 +9665,12 @@
          City, re-fetched every 5 minutes from two sources:
          - primary: JR East's official Kanto train-information page
            (https://traininfo.jreast.co.jp/train_info/kanto.aspx),
-           fetched through whichever CORS route answers first —
-           r.jina.ai Reader, cors.lol, corsfix, codetabs,
-           allorigins, then a direct fetch, 8 seconds per route —
-           and parsed with DOMParser — each .rosenBox gives the
+           fetched through every CORS route in parallel — r.jina.ai
+           Reader, corsfix, codetabs, allorigins and a direct
+           fetch, 20 seconds per route (the Reader is slow) — and
+           whichever route first returns a parseable response wins,
+           the rest are aborted. Parsed with DOMParser — each
+           .rosenBox gives the
            line name, its status and a detail text from which the
            cause and the expected resumption time are extracted
            for the yellow band. The Reader route returns plain
@@ -9681,17 +9685,22 @@
            railways (相鉄・東急・京急・市営地下鉄 …) the JR page lacks.
          Both are fetched and merged, de-duplicated by line with the
          JR official entry winning. 発生時刻 shows the time the
-         information was fetched. A failed fetch must never be shown
-         as 平常 (no delays): "no delay information" appears only
-         when both sources were fetched and neither reported a
-         Yokohama line; if one source fails and the other reports
-         nothing, the screen says the information could not be
-         fetched. New LCD only; 回送モード never lets it interrupt
-         (showScreen pins info there). */
+         information was fetched. The secondary API is unreliable,
+         so its failure alone never fails the screen: when the JR
+         official page was fetched, its result stands on its own,
+         including "no delay information" when it reports no
+         Yokohama line. A failed fetch must never be shown as 平常
+         (no delays): if the JR page could not be fetched and the
+         API reports nothing either, the screen says the
+         information could not be fetched, with the last route
+         tried shown small underneath for debugging. New LCD only;
+         回送モード never lets it interrupt (showScreen pins info
+         there). */
       var NOTICE_JR_URL = "https://traininfo.jreast.co.jp/train_info/kanto.aspx";
       var NOTICE_API = "https://tetsudo.rti-giken.jp/free/delay.json";
       var noticeDelays = [];        // [{ja, en, company, at, causeJa, causeEn, resume, statusJa, statusEn}]
       var noticeState = "unknown";  // unknown | ok | error
+      var noticeLastRoute = "";     // last JR route to settle (debug)
       var noticeUpdatedAt = 0;      // ms epoch of the newest information shown
       var noticeSig = "";
       /* lines through Yokohama City, in display order; keys are matched
@@ -9764,7 +9773,7 @@
         var idx = noticeDelays.length > 1
           ? Math.floor(Date.now() / 4000) % noticeDelays.length : 0;
         var item = noticeDelays[idx] || null;
-        var sig = [noticeState, noticeUpdatedAt, idx, lcdFont,
+        var sig = [noticeState, noticeUpdatedAt, noticeLastRoute, idx, lcdFont,
           item ? [item.ja, item.company, item.at, item.causeJa, item.resume,
             item.statusJa].join("/") : ""].join("~");
         if (sig === noticeSig) return;
@@ -9773,9 +9782,12 @@
           ? noticeTimeText(noticeUpdatedAt) + " 更新" : "";
         scr.classList.toggle("empty", !item);
         if (!item) {
-          $("notice-empty").textContent = noticeState === "ok"
+          $("notice-empty-text").textContent = noticeState === "ok"
             ? "現在、横浜市内の鉄道に遅延情報はありません"
             : "鉄道遅延情報を取得できませんでした";
+          $("notice-empty-route").textContent =
+            noticeState !== "ok" && noticeLastRoute
+              ? "最後に試した経路: " + noticeLastRoute : "";
           return;
         }
         $("notice-clock").textContent = noticeTimeText(item.at || noticeUpdatedAt);
@@ -9913,7 +9925,9 @@
         return "";
       }
       function noticeStatusJa(status) {
-        return status === "遅延" ? "遅延が発生しています" : status;
+        if (status === "遅延" || status === "遅れ") return "遅延が発生しています";
+        if (status === "見合わせ") return "運転見合わせ";
+        return status;
       }
       function noticeStatusEn(status) {
         if (status.indexOf("直通運転中止") !== -1) return "Through service suspended";
@@ -9924,16 +9938,18 @@
         if (status.indexOf("間引き") !== -1) return "Reduced service";
         if (status.indexOf("徐行") !== -1) return "Trains running at reduced speed";
         if (status.indexOf("運転変更") !== -1) return "Service changes";
-        if (status.indexOf("遅延") !== -1) return "Trains are delayed";
+        if (status.indexOf("遅延") !== -1 || status.indexOf("遅れ") !== -1) return "Trains are delayed";
         return "Service disruption";
       }
-      function noticeFetchText(url) {
+      function noticeFetchText(url, registerCtrl) {
         var ctrl = null, timer = null;
         var opts = { cache: "no-store" };
         if (typeof AbortController !== "undefined") {
           ctrl = new AbortController();
           opts.signal = ctrl.signal;
-          timer = setTimeout(function () { ctrl.abort(); }, 8000);
+          if (registerCtrl) registerCtrl(ctrl);
+          /* 20 seconds: the r.jina.ai Reader route is slow */
+          timer = setTimeout(function () { ctrl.abort(); }, 20000);
         }
         return fetch(url, opts).then(function (r) {
           if (timer) clearTimeout(timer);
@@ -9944,38 +9960,48 @@
           throw e;
         });
       }
-      /* try each route in turn; a response the parser rejects (an
-         error page from a proxy, say) falls through to the next.
-         The route that worked is remembered and tried first on
-         the next fetch, so a dead proxy is only waited on once */
-      function noticeFetchVia(routes, parse, storeKey) {
-        var i = 0;
-        function attempt() {
-          if (i >= routes.length) return Promise.reject(new Error("all routes failed"));
-          var route = routes[i++];
-          return noticeFetchText(route.url).then(parse).then(function (items) {
-            try { localStorage.setItem(storeKey, route.id); } catch (e) { /* storage unavailable */ }
-            return items;
-          }).catch(attempt);
-        }
-        return attempt();
+      /* race every route in parallel; the first response the
+         parser accepts wins and the rest are aborted. A response
+         the parser rejects (an error page from a proxy, say)
+         counts as that route failing, not as the whole fetch
+         failing. onSettle(routeId) fires as each route finishes,
+         so the caller can remember the last one tried. */
+      function noticeFetchVia(routes, parse, storeKey, onSettle) {
+        return new Promise(function (resolve, reject) {
+          var ctrls = [], failed = 0, done = false;
+          routes.forEach(function (route) {
+            noticeFetchText(route.url, function (ctrl) {
+              ctrls.push(ctrl);
+            }).then(parse).then(function (items) {
+              if (done) return;
+              if (onSettle) onSettle(route.id);
+              done = true;
+              ctrls.forEach(function (ctrl) {
+                try { ctrl.abort(); } catch (e) { /* already settled */ }
+              });
+              try { localStorage.setItem(storeKey, route.id); } catch (e) { /* storage unavailable */ }
+              resolve(items);
+            }).catch(function () {
+              if (done) return;
+              if (onSettle) onSettle(route.id);
+              failed++;
+              if (!done && failed >= routes.length) {
+                done = true;
+                reject(new Error("all routes failed"));
+              }
+            });
+          });
+        });
       }
-      function noticeRoutes(url, storeKey) {
-        var routes = [
+      function noticeRoutes(url) {
+        return [
           { id: "jina", url: "https://r.jina.ai/" + url },
-          { id: "corslol", url: "https://api.cors.lol/?url=" + encodeURIComponent(url) },
           /* corsfix takes the target unencoded after the "?" */
           { id: "corsfix", url: "https://proxy.corsfix.com/?" + url },
           { id: "codetabs", url: "https://api.codetabs.com/v1/proxy?quest=" + url },
           { id: "allorigins", url: "https://api.allorigins.win/raw?url=" + encodeURIComponent(url) },
           { id: "direct", url: url }
         ];
-        var preferred = null;
-        try { preferred = localStorage.getItem(storeKey); } catch (e) { /* storage unavailable */ }
-        routes.sort(function (a, b) {
-          return (b.id === preferred ? 1 : 0) - (a.id === preferred ? 1 : 0);
-        });
-        return routes;
       }
       /* JR East official page: one .rosenBox per line, holding the
          line name (.rosen_nameBox_inn .name), the status and the
@@ -9988,27 +10014,48 @@
          For every Yokohama line, the occurrence whose following
          text — up to the next line name, Yokohama or not —
          actually contains a status word wins, so navigation
-         listings of the names alone are passed over. Fewer than
-         five lines found with a status means this is not the JR
-         page at all: fail, never report 平常 on a guess. */
+         listings of the names alone are passed over. Too few
+         lines found with a status (see the acceptance check at
+         the end) means this is not the JR page at all: fail,
+         never report 平常 on a guess. */
       var NOTICE_TEXT_BOUNDARIES = ["山手線", "中央線", "総武線", "埼京線",
         "常磐線", "宇都宮線", "高崎線", "京葉線", "武蔵野線", "青梅線",
         "五日市線", "八高線", "川越線", "相模線", "伊東線", "内房線",
         "外房線", "成田線", "鹿島線", "水戸線", "日光線", "烏山線",
         "両毛線", "吾妻線", "上越線", "信越本線", "羽越本線", "磐越西線",
-        "東北本線", "奥羽本線", "田沢湖線", "奥羽", "新幹線", "りんかい線",
-        "ゆりかもめ", "日暮里・舎人ライナー"];
-      var NOTICE_TEXT_STATUSES = ["平常運転", "直通運転中止", "運転見合わせ",
-        "一部運休", "間引き運転", "徐行運転", "運転変更", "運休", "遅延",
+        "東北本線", "東北線", "奥羽本線", "田沢湖線", "奥羽", "新幹線",
+        "りんかい線", "ゆりかもめ", "日暮里・舎人ライナー",
+        "つくばエクスプレス", "東武線", "西武線", "京成線", "京王線",
+        "小田急線", "東急線", "相鉄線", "京急線"];
+      var NOTICE_TEXT_STATUSES = ["平常運転", "平常通り", "直通運転中止",
+        "運転見合わせ", "見合わせ", "一部運休", "間引き運転", "徐行運転",
+        "運転変更", "運転休止", "運休", "取りやめ", "遅延", "遅れ",
         "お知らせ"];
       function parseNoticeJrText(raw) {
+        /* the r.jina.ai Reader route returns markdown text headed
+           by "Title: … / Markdown Content:" with ## / ### headings,
+           [link](url) and ![status](image) notation mixed in;
+           keep the link text / image alt (the status wording often
+           lives there), drop the markup, and decode entities so
+           what remains reads like the page itself */
         var text = noticeNorm(String(raw || "")
           .replace(/<script[\s\S]*?<\/script>/gi, " ")
           .replace(/<style[\s\S]*?<\/style>/gi, " ")
           .replace(/<[^>]+>/g, " ")
+          .replace(/^\s*\[[^\]]*\]:\s*\S+.*$/gm, " ")
           .replace(/!?\[[^\]]*\]\([^)]*\)/g, function (m) {
             var inner = m.match(/\[([^\]]*)\]/);
-            return inner ? inner[1] : " ";
+            return " " + (inner ? inner[1] : "") + " ";
+          })
+          .replace(/!?\[[^\]]*\]\[[^\]]*\]/g, function (m) {
+            var inner = m.match(/\[([^\]]*)\]/);
+            return " " + (inner ? inner[1] : "") + " ";
+          })
+          .replace(/&nbsp;|&#0*160;|&#x0*a0;/gi, " ")
+          .replace(/&amp;/g, "&").replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+          .replace(/&#(\d+);/g, function (m, n) {
+            return String.fromCharCode(parseInt(n, 10));
           })
           .replace(/[#>*`_~|]+/g, " "));
         /* every place a line name (target or boundary) starts a
@@ -10022,7 +10069,7 @@
           var at = text.indexOf(word);
           while (at !== -1) {
             var after = text.slice(at + word.length);
-            var heading = !after || after.charAt(0) === " " ||
+            var heading = !after || " :・/／-–—【[（(".indexOf(after.charAt(0)) !== -1 ||
               NOTICE_TEXT_STATUSES.some(function (status) {
                 return after.indexOf(status) === 0;
               });
@@ -10073,7 +10120,7 @@
                   var w = seg.indexOf(word);
                   if (w !== -1 && w < statusAt) { status = word; statusAt = w; }
                 });
-                if (status && statusAt <= key.length + 60 &&
+                if (status && statusAt <= key.length + 90 &&
                     (!best || statusAt < best.statusAt)) {
                   best = { seg: seg, status: status, statusAt: statusAt };
                 }
@@ -10084,7 +10131,8 @@
           if (!best) return;
           var dedupe = entry.group || entry.ja;
           matched[dedupe] = true;
-          if (best.status === "平常運転" || best.status === "お知らせ") return;
+          if (best.status === "平常運転" || best.status === "平常通り" ||
+              best.status === "お知らせ") return;
           if (seen[dedupe]) return;
           seen[dedupe] = true;
           var cause = noticeCause(best.seg);
@@ -10097,7 +10145,22 @@
             statusEn: noticeStatusEn(best.status)
           });
         });
-        if (Object.keys(matched).length < 5) throw new Error("unexpected response");
+        /* accept the response as the JR page when several Yokohama
+           lines were read, or when the JR header is present with at
+           least one line read (a markdown rendering may list only
+           the disrupted lines), or when the header plus a full
+           list of 平常運転 lines shows no Yokohama line is
+           disrupted. Anything else is not the JR page at all:
+           fail, never report 平常 on a guess */
+        var matchedCount = Object.keys(matched).length;
+        var jrHeader = text.indexOf("JR東日本") !== -1 &&
+          text.indexOf("運行情報") !== -1;
+        var normalCount = (text.match(/平常運転/g) || []).length;
+        if (matchedCount < 3 &&
+            !(jrHeader && matchedCount >= 1) &&
+            !(jrHeader && normalCount >= 8)) {
+          throw new Error("unexpected response");
+        }
         return found;
       }
       function parseNoticeJr(html) {
@@ -10184,17 +10247,27 @@
             return { ok: false, items: [] };
           });
         }
-        var jr = settle(noticeFetchVia(
-          noticeRoutes(NOTICE_JR_URL, "yokohamaBusLcd.noticeRoute.jr.v1"),
-          parseNoticeJr, "yokohamaBusLcd.noticeRoute.jr.v1"));
-        var api = settle(noticeFetchVia(
-          noticeRoutes(NOTICE_API, "yokohamaBusLcd.noticeRoute.api.v1"),
-          parseNoticeApi, "yokohamaBusLcd.noticeRoute.api.v1"));
-        Promise.all([jr, api]).then(function (results) {
-          noticeFetching = false;
+        var jrRes = null, apiRes = null;
+        function update() {
+          if (jrRes && apiRes) noticeFetching = false;
+          /* JR failed but the API is still in flight: it may yet
+             report delays, so do not flash the error yet */
+          if (jrRes && !jrRes.ok && !apiRes) return;
+          /* the JR official result stands on its own: render it as
+             soon as it arrives instead of waiting for the
+             unreliable secondary API, and merge the API entries in
+             later if they turn up. Only when the JR fetch has
+             failed and the API has nothing to show either is the
+             screen an error — the API failing alone never is */
+          if (!jrRes && !(apiRes && apiRes.ok && apiRes.items.length)) {
+            if (apiRes && jrRes === null) return; // JR still in flight
+            if (!apiRes) return;
+          }
+          var results = [jrRes, apiRes];
           /* JR official entries first, so they win the de-duplication */
           var seen = {}, merged = [];
           results.forEach(function (res) {
+            if (!res) return;
             res.items.forEach(function (item) {
               if (seen[item.dedupe]) return;
               seen[item.dedupe] = true;
@@ -10203,15 +10276,26 @@
           });
           merged.sort(function (a, b) { return a.order - b.order; });
           noticeDelays = merged;
-          /* 平常 is claimed only when both sources answered and
-             neither reported a Yokohama line */
-          noticeState = (merged.length || (results[0].ok && results[1].ok))
+          noticeState = (merged.length || (jrRes && jrRes.ok))
             ? "ok" : "error";
-          noticeUpdatedAt = (results[0].ok || results[1].ok) ? Date.now() : 0;
+          if ((jrRes && jrRes.ok) || merged.length) {
+            noticeUpdatedAt = Date.now();
+          } else if (jrRes && apiRes) {
+            noticeUpdatedAt = 0;
+          }
           noticeSig = "";
           renderNotice();
           renderStatus();
-        });
+        }
+        settle(noticeFetchVia(
+          noticeRoutes(NOTICE_JR_URL),
+          parseNoticeJr, "yokohamaBusLcd.noticeRoute.jr.v1",
+          function (routeId) { noticeLastRoute = routeId; }
+        )).then(function (res) { jrRes = res; update(); });
+        settle(noticeFetchVia(
+          noticeRoutes(NOTICE_API),
+          parseNoticeApi, "yokohamaBusLcd.noticeRoute.api.v1"
+        )).then(function (res) { apiRes = res; update(); });
       }
 
       /* ---------- old-type LCD (旧型) rendering ----------
